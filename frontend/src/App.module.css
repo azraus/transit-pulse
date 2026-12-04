@@ -1,0 +1,163 @@
+.topbar {
+  background: var(--tp-navy);
+  color: #fff;
+}
+
+.topbarInner,
+.main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.topbarInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 60px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.brandMark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--tp-teal);
+}
+
+.topbarMeta {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.main {
+  padding-top: 32px;
+  padding-bottom: 56px;
+}
+
+.pageHeader {
+  margin-bottom: 20px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tp-teal);
+}
+
+.title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  margin: 6px 0 0;
+  max-width: 640px;
+  font-size: 15px;
+  color: var(--tp-text-muted);
+}
+
+.notice {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0 0 28px;
+  padding: 12px 14px;
+  border: 1px solid #d6e5e3;
+  border-radius: 10px;
+  background: #eef6f5;
+  font-size: 14px;
+  color: var(--tp-text);
+}
+
+.notice svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--tp-teal);
+}
+
+.section {
+  margin-top: 36px;
+}
+
+.sectionTitle {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.sectionText {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: var(--tp-text-muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: 16px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--tp-text-muted);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend strong {
+  color: var(--tp-text);
+  font-weight: 600;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+@media (max-width: 600px) {
+  .topbarInner,
+  .main {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .topbarMeta {
+    display: none;
+  }
+
+  .title {
+    font-size: 22px;
+  }
+}
+
+.gridCompact {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}

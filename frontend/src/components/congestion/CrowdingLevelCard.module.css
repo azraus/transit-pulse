@@ -1,0 +1,324 @@
+.card {
+  --level-color: var(--tp-border);
+  --level-text: var(--tp-text);
+  --level-tint: var(--tp-surface-muted);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  padding: 20px 20px 18px;
+  background: var(--tp-surface);
+  border: 1px solid var(--tp-border);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(16, 45, 54, 0.04);
+  color: var(--tp-text);
+  overflow: hidden;
+}
+
+.card[data-level]::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--level-color);
+}
+
+/* Header */
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.routeIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--tp-surface-muted);
+  color: var(--tp-navy);
+}
+
+.routeInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.routeTitleRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lineCode {
+  flex: none;
+  margin-top: 1px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--tp-navy);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.routeName {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.stopName {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--tp-text-muted);
+}
+
+.sourceBadge {
+  flex: none;
+  padding: 3px 8px;
+  border: 1px dashed var(--tp-border-strong);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--tp-text-muted);
+  white-space: nowrap;
+}
+
+/* Body */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.valueRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.valueBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.caption,
+.metaLabel {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--tp-text-muted);
+  letter-spacing: 0.01em;
+}
+
+.value {
+  font-size: 44px;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--tp-text);
+}
+
+.levelPill {
+  flex: none;
+  margin-bottom: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--level-tint);
+  color: var(--level-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.levelDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--level-color);
+}
+
+.levelDescription {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--tp-text-muted);
+}
+
+/* Gauge */
+.gauge {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gaugeTrack {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 8px;
+}
+
+.gaugeSegment {
+  height: 100%;
+  opacity: 0.22;
+}
+
+.gaugeSegment:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+.gaugeSegment:nth-child(4) {
+  border-radius: 0 4px 4px 0;
+}
+
+.gaugeSegment[data-active='true'] {
+  opacity: 1;
+}
+
+.gaugeMarker {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--tp-navy);
+  box-shadow: 0 1px 3px rgba(16, 45, 54, 0.25);
+  transform: translate(-50%, -50%);
+}
+
+.gaugeTicks {
+  position: relative;
+  height: 14px;
+  font-size: 11px;
+  color: var(--tp-text-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.gaugeTicks span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.gaugeTicks span:first-child {
+  transform: none;
+}
+
+.gaugeTicks span:last-child {
+  transform: translateX(-100%);
+}
+
+/* Footer */
+.footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--tp-border);
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.metaRight {
+  text-align: right;
+}
+
+.metaValue {
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.metaSub {
+  font-weight: 400;
+  color: var(--tp-text-muted);
+}
+
+/* Empty / error states */
+.stateCard {
+  justify-content: center;
+  gap: 6px;
+  min-height: 180px;
+  background: var(--tp-surface-muted);
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.stateTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.stateText {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--tp-text-muted);
+}
+
+/* Loading skeleton */
+.skeletonHeader,
+.skeletonValue,
+.skeletonBar,
+.skeletonFooter {
+  border-radius: 8px;
+  background: linear-gradient(90deg, #eef1f3 0%, #f6f8f9 50%, #eef1f3 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.skeletonHeader { height: 36px; width: 70%; }
+.skeletonValue { height: 44px; width: 40%; }
+.skeletonBar { height: 8px; }
+.skeletonFooter { height: 34px; }
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeletonHeader,
+  .skeletonValue,
+  .skeletonBar,
+  .skeletonFooter {
+    animation: none;
+  }
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .card { padding: 18px 16px 16px; }
+  .value { font-size: 38px; }
+  .routeTitleRow { flex-direction: column; gap: 6px; }
+}
