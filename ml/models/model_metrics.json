@@ -1,0 +1,24 @@
+{
+  "model_type": "RandomForestRegressor + RandomForestClassifier",
+  "split_date": "2026-03-14",
+  "train_rows": 38880,
+  "validation_rows": 9720,
+  "mae": 3.693,
+  "rmse": 4.941,
+  "accuracy": 0.8829,
+  "accuracy_percent": 88.29,
+  "f1_weighted": 0.8827,
+  "f1_macro": 0.8707,
+  "classifier_accuracy": 0.818,
+  "classifier_f1_weighted": 0.8185,
+  "nfr04_threshold": 0.8,
+  "nfr04_passed": true,
+  "model_size_mb": 5.26,
+  "training_seconds": 0.75,
+  "per_class_f1": {
+    "Low": 0.9285,
+    "Medium": 0.8815,
+    "High": 0.83,
+    "Very High": 0.8429
+  }
+}
