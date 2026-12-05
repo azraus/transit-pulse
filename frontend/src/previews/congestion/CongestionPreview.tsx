@@ -3,6 +3,7 @@ import { MOCK_CROWDING_PREDICTIONS } from '../../mocks/predictionMock';
 import { CROWD_LEVELS } from '../../types/congestion';
 import { CROWD_LEVEL_STYLES } from '../../utils/congestionLevels';
 import styles from './CongestionPreview.module.css';
+import { ForecastPreview, ForecastStatesPreview } from './ForecastPreview';
 
 /**
  * Development preview for SCRUM-23 congestion components (open /preview.html).
@@ -28,7 +29,7 @@ export default function CongestionPreview() {
 
       <main className={styles.main}>
         <div className={styles.pageHeader}>
-          <p className={styles.eyebrow}>SCRUM-23 · Crowding Level Card</p>
+          <p className={styles.eyebrow}>SCRUM-23 · Congestion visualization</p>
           <h1 className={styles.title}>Crowding level overview</h1>
           <p className={styles.subtitle}>
             Predicted occupancy for a selected line, stop and travel time, grouped into four
@@ -69,9 +70,28 @@ export default function CongestionPreview() {
           </div>
         </section>
 
+        <section className={styles.section} aria-labelledby="forecast-title">
+          <h2 id="forecast-title" className={styles.sectionTitle}>
+            Hourly crowding forecast
+          </h2>
+          <p className={styles.sectionText}>
+            Departure plus the +1, +3 and +6 hour forecasts returned by the model. Dashed segments mark hours
+            without a forecast — no values are invented in between.
+          </p>
+          <ForecastPreview />
+        </section>
+
+        <section className={styles.section} aria-labelledby="forecast-states-title">
+          <h2 id="forecast-states-title" className={styles.sectionTitle}>
+            Forecast states
+          </h2>
+          <p className={styles.sectionText}>Loading, empty, insufficient data and error states.</p>
+          <ForecastStatesPreview />
+        </section>
+
         <section className={styles.section} aria-labelledby="states-title">
           <h2 id="states-title" className={styles.sectionTitle}>
-            Card states
+            Crowding card states
           </h2>
           <p className={styles.sectionText}>Loading, insufficient data and error states.</p>
           <div className={`${styles.grid} ${styles.gridCompact}`}>

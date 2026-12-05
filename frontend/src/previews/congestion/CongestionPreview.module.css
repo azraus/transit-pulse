@@ -161,3 +161,65 @@
 .gridCompact {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
 }
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-bottom: 16px;
+}
+
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: 3px;
+  border: 1px solid var(--tp-border);
+  border-radius: 10px;
+  background: var(--tp-surface);
+}
+
+.segment {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--tp-text-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease-out,
+    color 0.15s ease-out;
+}
+
+.segment:hover {
+  color: var(--tp-text);
+}
+
+.segment[aria-checked='true'] {
+  background: var(--tp-navy);
+  color: #fff;
+}
+
+.segment:focus-visible {
+  outline: 2px solid var(--tp-teal);
+  outline-offset: 2px;
+}
+
+.themeScope {
+  border-radius: 18px;
+  transition: background-color 0.2s ease-out;
+}
+
+.themeScope[data-theme='dark'] {
+  padding: 16px;
+  background: #0a1a21;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segment,
+  .themeScope {
+    transition: none;
+  }
+}

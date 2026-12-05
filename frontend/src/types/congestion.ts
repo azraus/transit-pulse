@@ -59,3 +59,28 @@ export interface PredictCrowdingResponse {
   suggested_times: string[];
   inference_time_ms: number;
 }
+
+/** One forecast value on the hourly timeline. */
+export interface ForecastPoint {
+  /** Local date-time in "YYYY-MM-DD HH:mm" format (same as the ML output). */
+  timestamp: string;
+  /** Hours after the selected departure time (0 = departure). */
+  horizonHours: number;
+  /** Predicted occupancy in percent (0–100). */
+  predictedOccupancy: number;
+  /** Category returned by the API. When missing, it is derived from the occupancy. */
+  crowdLevel?: CrowdLevel;
+  /** Model confidence between 0 and 1. */
+  confidenceScore?: number;
+}
+
+/**
+ * Hourly crowding forecast for one line / stop starting at a departure time.
+ * Only the horizons the model actually returns are listed in `points`;
+ * the UI never invents values for the hours in between.
+ */
+export interface HourlyForecast {
+  /** Selected departure time, "YYYY-MM-DD HH:mm". */
+  departureTime: string;
+  points: ForecastPoint[];
+}
