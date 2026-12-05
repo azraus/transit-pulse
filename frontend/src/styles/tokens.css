@@ -1,0 +1,15 @@
+/* TransitPulse design tokens (no shared design system existed when added in SCRUM-23). */
+:root {
+  --tp-navy: #102d36;
+  --tp-teal: #147d75;
+  --tp-bg: #f5f7f8;
+  --tp-surface: #ffffff;
+  --tp-surface-muted: #f0f3f4;
+  --tp-text: #172b35;
+  --tp-text-muted: #4f626b;
+  --tp-text-subtle: #7b8b92;
+  --tp-border: #e1e7ea;
+  --tp-border-strong: #c3ced3;
+  --tp-font: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+}
