@@ -1,0 +1,20 @@
+from datetime import datetime
+
+from fastapi import APIRouter, HTTPException
+
+from app.data import get_route
+from app.schemas import PredictionRequest, PredictionResponse
+from app.services.predictor import predict_eta
+
+router = APIRouter(prefix="/api", tags=["predictions"])
+
+
+@router.post("/predictions", response_model=PredictionResponse)
+def create_prediction(body: PredictionRequest):
+    route = get_route(body.route_id)
+    if route is None:
+        raise HTTPException(404, f"Rota bulunamadı: {body.route_id}")
+    if not any(s.id == body.stop_id for s in route.stops):
+        raise HTTPException(404, f"Durak bu rotada yok: {body.stop_id}")
+    now = body.requested_at or datetime.now()
+    return predict_eta(route, body.stop_id, now)

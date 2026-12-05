@@ -16,15 +16,30 @@ npm test           # vitest (unit + component tests)
 
 ```
 src/
-  components/congestion/   # congestion visualization components (SCRUM-23)
-    CrowdingLevelCard.tsx
-  types/congestion.ts      # shared types (incl. raw ML output shape)
-  utils/congestionLevels.ts# crowd-level thresholds, colours, labels
-  utils/formatters.ts
-  mocks/predictionMock.ts  # SAMPLE DATA ONLY
+  components/<feature>/    # one folder per feature (e.g. route-form/, congestion/)
+  types/                   # shared TypeScript types, one file per feature
   styles/tokens.css        # colour / font tokens
-  App.tsx                  # temporary component preview page
+  test/setup.ts            # Vitest + Testing Library setup
+  App.tsx                  # shared app shell
+  main.tsx                 # entry point
 ```
+
+## Working together
+
+- Each feature lives in its own folder under `src/components/<feature>/` with its own types in `src/types/`.
+- Shared files — `App.tsx`, `main.tsx`, `index.css`, `styles/tokens.css`, `package.json`, `package-lock.json`, `vite.config.ts` — are changed only in small, separate pull requests after telling the team.
+- Talk to the team before adding a new npm package (`package-lock.json` conflicts easily).
+- Run `npm run lint`, `npm test` and `npm run build` before opening a pull request.
+
+## Component preview (SCRUM-23)
+
+Congestion components can be checked in isolation without touching the shared `App.tsx`:
+
+```bash
+npm run dev    # then open http://localhost:5173/preview.html
+```
+
+The preview lives in `src/previews/` and is not part of the production build.
 
 ## Crowding Level Card (SCRUM-23)
 
@@ -65,6 +80,6 @@ frontend follows the model. If the API sends `crowd_level`, that value is used a
 
 ## Data status
 
-The backend API is not implemented yet, so the preview page uses **sample data**
+The backend API is not implemented yet, so the component preview uses **sample data**
 (`src/mocks/predictionMock.ts`). These are not real model predictions. Live integration and
 the < 2 s end-to-end test are tracked in SCRUM-24.
