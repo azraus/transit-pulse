@@ -15,13 +15,13 @@ export type DataSource = 'mock' | 'live';
 
 /** Frontend-facing model of a single crowding prediction. */
 export interface CrowdingPrediction {
-  routeId: number;
+  routeId: number | string;
   /** Human-readable route name, e.g. "Kızılay – Batıkent – OSB". */
   routeName: string;
   /** Public line code, e.g. "M1-M2-M3" or "541". */
   lineCode?: string;
   transportType?: TransportType;
-  stopId?: number;
+  stopId?: number | string;
   stopName?: string;
   /** Local travel date-time in "YYYY-MM-DD HH:mm" format (same as the ML output). */
   travelTime: string;
@@ -83,4 +83,55 @@ export interface HourlyForecast {
   /** Selected departure time, "YYYY-MM-DD HH:mm". */
   departureTime: string;
   points: ForecastPoint[];
+}
+
+/**
+ * A suggested travel time. `predict_crowding()` currently sends plain "HH:mm"
+ * strings (`suggested_times`); richer objects are accepted for when the
+ * backend (SCRUM-21) adds occupancy values. Missing values are never invented.
+ */
+export interface TravelTimeSuggestion {
+  /** "HH:mm" (same day as the departure) or "YYYY-MM-DD HH:mm". */
+  time: string;
+  predictedOccupancy?: number;
+  crowdLevel?: CrowdLevel;
+}
+
+export type SuggestionInput = string | TravelTimeSuggestion;
+
+/** Selected trip — same fields as `RouteSelection` from the route form (SCRUM-22). */
+export interface CongestionQuery {
+  routeId: string;
+  stopId: string;
+  /** "YYYY-MM-DD" */
+  date: string;
+  /** "HH:mm" */
+  time: string;
+}
+
+export interface RouteInfo {
+  id: string;
+  /** Public line code, e.g. "M1-M2-M3" or "541". */
+  code?: string;
+  name: string;
+  transportType?: TransportType;
+}
+
+export interface StopInfo {
+  id: string;
+  name: string;
+}
+
+/** Everything the results panel needs; all three components read from it. */
+export interface CongestionResults {
+  route: RouteInfo;
+  stop?: StopInfo;
+  /** Departure (horizon 0) plus the model's +1/+3/+6 hour forecasts. */
+  forecast: HourlyForecast;
+  /** Model / backend suggestions. When missing, the panel falls back to the forecast points. */
+  suggestions?: {
+    times: ReadonlyArray<SuggestionInput>;
+    /** True only when the source guarantees the list is ordered from least to most crowded. */
+    ranked: boolean;
+  } | null;
 }

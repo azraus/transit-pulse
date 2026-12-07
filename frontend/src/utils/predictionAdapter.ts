@@ -1,4 +1,4 @@
-import type { HourlyForecast, PredictCrowdingResponse } from '../types/congestion';
+import type { CongestionResults, HourlyForecast, PredictCrowdingResponse } from '../types/congestion';
 
 /**
  * Maps the output of `predict_crowding()` (ml/scripts/predict.py) to the
@@ -29,5 +29,35 @@ export function forecastFromPredictCrowding(raw: PredictCrowdingResponse): Hourl
         confidenceScore: f.confidence_score,
       })),
     ],
+  };
+}
+
+/**
+ * `suggested_times` from `predict_crowding()`: plain "HH:mm" strings for the
+ * departure day. predict.py sorts them by predicted occupancy (lowest first),
+ * so the list is ranked — but it carries no occupancy values, which the UI
+ * therefore does not show.
+ */
+export function suggestionsFromPredictCrowding(
+  raw: PredictCrowdingResponse,
+): { times: string[]; ranked: boolean } {
+  return { times: [...raw.suggested_times], ranked: true };
+}
+
+/**
+ * Builds the results-panel data from one `predict_crowding()` response.
+ * Route and stop names come from the caller (e.g. the route form's data);
+ * the forecast and suggestions come only from the model output.
+ */
+export function resultsFromPredictCrowding(
+  raw: PredictCrowdingResponse,
+  route: CongestionResults['route'],
+  stop?: CongestionResults['stop'],
+): CongestionResults {
+  return {
+    route,
+    stop,
+    forecast: forecastFromPredictCrowding(raw),
+    suggestions: suggestionsFromPredictCrowding(raw),
   };
 }
