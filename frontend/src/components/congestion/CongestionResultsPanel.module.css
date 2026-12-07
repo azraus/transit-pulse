@@ -1,0 +1,181 @@
+/*
+ * Results panel. Uses a container query so the layout follows the space the
+ * panel actually gets (e.g. the right column next to the route form), not the
+ * viewport. Typography is set explicitly to stay independent of page-level CSS.
+ */
+.panel {
+  --rp-text: var(--tp-text, #172b35);
+  --rp-text-muted: var(--tp-text-muted, #4f626b);
+  --rp-border: var(--tp-border, #e1e7ea);
+  --rp-border-strong: var(--tp-border-strong, #c3ced3);
+  --rp-surface-muted: var(--tp-surface-muted, #f0f3f4);
+  --rp-chip-bg: var(--tp-navy, #102d36);
+  --rp-chip-text: #ffffff;
+  --rp-accent: var(--tp-teal, #147d75);
+
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  color: var(--rp-text);
+  font-family: var(--tp-font);
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-align: left;
+}
+
+:global([data-theme='dark']) .panel {
+  --rp-text: #e8f0f2;
+  --rp-text-muted: #a9bcc3;
+  --rp-border: #23404c;
+  --rp-border-strong: #3a5a67;
+  --rp-surface-muted: #162d38;
+  --rp-chip-bg: #e8f0f2;
+  --rp-chip-text: #10222b;
+  --rp-accent: #4fc0b4;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.heading {
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  color: var(--rp-text);
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 650;
+  font-stretch: normal;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.trip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--rp-text-muted);
+}
+
+.routeIcon {
+  display: inline-grid;
+  place-items: center;
+  color: var(--rp-accent);
+}
+
+.lineCode {
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--rp-chip-bg);
+  color: var(--rp-chip-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tripText {
+  min-width: 0;
+}
+
+.tripTime {
+  white-space: nowrap;
+}
+
+.sourceBadge {
+  flex: none;
+  padding: 3px 9px;
+  border: 1px dashed var(--rp-border-strong);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--rp-text-muted);
+  white-space: nowrap;
+}
+
+/* Narrow (default): card → forecast → least crowded */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'card'
+    'forecast'
+    'least';
+  gap: 16px;
+  align-items: stretch;
+}
+
+.areaCard {
+  grid-area: card;
+}
+
+.areaLeast {
+  grid-area: least;
+}
+
+.areaForecast {
+  grid-area: forecast;
+}
+
+/* Wide: card and least crowded side by side, forecast underneath */
+@container (min-width: 760px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'card least'
+      'forecast forecast';
+  }
+}
+
+@container (min-width: 1280px) {
+  .grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 4fr);
+    grid-template-areas:
+      'card least least'
+      'forecast forecast forecast';
+  }
+}
+
+.stateBox {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-height: 200px;
+  padding: 24px;
+  border: 1px dashed var(--rp-border);
+  border-radius: 16px;
+  background: var(--rp-surface-muted);
+}
+
+.stateTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--rp-text);
+}
+
+.stateText {
+  margin: 0;
+  max-width: 52ch;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--rp-text-muted);
+}
+
+.skeletonHeader {
+  width: 40%;
+  height: 24px;
+  border-radius: 8px;
+  background: var(--rp-surface-muted);
+}

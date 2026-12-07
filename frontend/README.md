@@ -41,6 +41,28 @@ npm run dev    # then open http://localhost:5173/preview.html
 
 The preview lives in `src/previews/` and is not part of the production build.
 
+## Results panel (SCRUM-23)
+
+`CongestionResultsPanel` combines the crowding card, the hourly forecast and the
+least crowded hours. All three read from one `CongestionResults` object.
+
+```tsx
+import { CongestionResultsPanel } from './components/congestion';
+
+<CongestionResultsPanel
+  query={selection}          // RouteSelection from the route form: { routeId, stopId, date, time }
+  results={results}          // see src/types/congestion.ts
+  language="tr"              // 'tr' | 'en'
+  dataSource="live"          // "mock" shows one "Sample data" badge
+/>
+```
+
+`LeastCrowdedHours` accepts `suggested_times` strings or `{ time, predictedOccupancy, crowdLevel }`
+objects. It never invents occupancy values or a ranking; without model suggestions the panel
+compares only the forecast points already on the chart.
+
+Integration issues and proposals: [`docs/scrum-23-integration.md`](docs/scrum-23-integration.md).
+
 ## Crowding Level Card (SCRUM-23)
 
 ```tsx
@@ -59,6 +81,7 @@ import { CrowdingLevelCard } from './components/congestion';
     confidenceScore: 0.87,   // optional — hidden when missing
   }}
   dataSource="live"          // "mock" shows a "Sample data" badge
+  language="en"              // 'tr' | 'en'
 />
 ```
 

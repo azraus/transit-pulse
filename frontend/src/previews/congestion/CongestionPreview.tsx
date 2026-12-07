@@ -4,6 +4,7 @@ import { CROWD_LEVELS } from '../../types/congestion';
 import { CROWD_LEVEL_STYLES } from '../../utils/congestionLevels';
 import styles from './CongestionPreview.module.css';
 import { ForecastPreview, ForecastStatesPreview } from './ForecastPreview';
+import { ResultsPanelPreview } from './ResultsPanelPreview';
 
 /**
  * Development preview for SCRUM-23 congestion components (open /preview.html).
@@ -47,6 +48,17 @@ export default function CongestionPreview() {
             are not real model predictions.
           </span>
         </p>
+
+        <section className={styles.section} aria-labelledby="panel-title">
+          <h2 id="panel-title" className={styles.sectionTitle}>
+            Results panel
+          </h2>
+          <p className={styles.sectionText}>
+            Crowding card, hourly forecast and least crowded hours from one shared data object. “Form column”
+            shows the width next to the route form.
+          </p>
+          <ResultsPanelPreview />
+        </section>
 
         <section className={styles.section} aria-labelledby="levels-title">
           <h2 id="levels-title" className={styles.sectionTitle}>

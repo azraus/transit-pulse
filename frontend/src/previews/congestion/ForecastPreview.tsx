@@ -75,7 +75,7 @@ export function ForecastPreview() {
       </div>
 
       <div className={styles.themeScope} data-theme={dark ? 'dark' : 'light'} data-testid="forecast-preview">
-        <HourlyCrowdingForecast key={`${active.id}-${locale}`} forecast={active.forecast} dataSource="mock" locale={locale} />
+        <HourlyCrowdingForecast key={`${active.id}-${locale}`} forecast={active.forecast} dataSource="mock" language={locale} />
       </div>
     </>
   );
