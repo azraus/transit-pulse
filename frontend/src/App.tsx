@@ -1,12 +1,31 @@
 import { useState } from 'react';
+import { PredictionAlert } from './components/prediction-alert/PredictionAlert';
+import type { PredictionError } from './components/prediction-alert/PredictionAlert';
+import type { RouteSelection } from './types/route';
 import { RouteForm } from './components/route-form/RouteForm';
 import './components/route-form/WebForm.css';
+
+type PredictionResult = {
+  selection: RouteSelection;
+  error?: PredictionError;
+};
 
 export default function App() {
   const [language, setLanguage] = useState<'tr' | 'en'>('tr');
   const [dark, setDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches);
-  const [submitted, setSubmitted] = useState(false);
+  const [result, setResult] = useState<PredictionResult>();
+  const [scenario, setScenario] = useState<PredictionError>();
+  const showErrorDemo = import.meta.env.DEV && new URLSearchParams(window.location.search).get('demo') === 'errors';
   const tr = language === 'tr';
+
+  function submit(selection: RouteSelection) {
+    setResult({ selection, error: showErrorDemo ? scenario : undefined });
+  }
+
+  function retryDemo(selection: RouteSelection) {
+    // The demo simulates recovery on retry. SCRUM-24 owns the live request.
+    setResult({ selection });
+  }
 
   return (
     <div className="tp-route-page" data-theme={dark ? 'dark' : 'light'} lang={language}>
@@ -33,15 +52,37 @@ export default function App() {
             <p className="lead">{tr ? 'Hattını, durağını ve zamanını seç. Yoğunluğu önceden gör.' : 'Pick your line, stop and time. See the crowding before you go.'}</p>
           </section>
           <div className="web-form">
-            <RouteForm language={language} onChange={() => setSubmitted(false)} onSearch={() => setSubmitted(true)} />
+            <RouteForm language={language} onChange={() => setResult(undefined)} onSearch={submit} />
+            {showErrorDemo && (
+              <label className="hint">
+                {tr ? 'Örnek hata durumu' : 'Example error response'}{' '}
+                <select value={scenario ?? ''} onChange={event => {
+                  const value = event.target.value;
+                  setScenario(value === 'insufficient-data' || value === 'api-error' ? value : undefined);
+                  setResult(undefined);
+                }}>
+                  <option value="">{tr ? 'Normal yanıt' : 'Normal response'}</option>
+                  <option value="insufficient-data">{tr ? 'Yetersiz veri' : 'Not enough data'}</option>
+                  <option value="api-error">{tr ? 'API hatası' : 'API error'}</option>
+                </select>
+              </label>
+            )}
           </div>
-          <div className="right" aria-live="polite">
-            <section className="route-empty">
-              <h2>{tr ? 'Yoğunluk burada görünecek' : 'Crowding will show up here'}</h2>
-              <p className="hint">{submitted
-                ? (tr ? 'Seçimin alındı. Canlı doluluk tahmini henüz hazır değil.' : 'Selection received. Live crowding forecasts are not available yet.')
-                : (tr ? 'Hat, durak ve zamanı seçip sorgula.' : 'Choose a line, stop and time, then check.')}</p>
-            </section>
+          <div className="right">
+            {result?.error ? (
+              <PredictionAlert
+                error={result.error}
+                language={language}
+                onRetry={showErrorDemo ? () => retryDemo(result.selection) : undefined}
+              />
+            ) : (
+              <section className="route-empty" aria-live="polite">
+                <h2>{tr ? 'Yoğunluk burada görünecek' : 'Crowding will show up here'}</h2>
+                <p className="hint">{result
+                  ? (tr ? 'Seçimin alındı. Canlı doluluk tahmini henüz hazır değil.' : 'Selection received. Live crowding forecasts are not available yet.')
+                  : (tr ? 'Hat, durak ve zamanı seçip sorgula.' : 'Choose a line, stop and time, then check.')}</p>
+              </section>
+            )}
           </div>
         </main>
       </div>
