@@ -9,7 +9,7 @@ export default function App() {
   const tr = language === 'tr';
 
   return (
-    <div className="app" data-theme={dark ? 'dark' : 'light'} lang={language}>
+    <div className="tp-route-page" data-theme={dark ? 'dark' : 'light'} lang={language}>
       <div className="wrap">
         <header className="top">
           <div className="brand"><span className="logo" aria-hidden="true" />TransitPulse</div>
@@ -36,7 +36,7 @@ export default function App() {
             <RouteForm language={language} onChange={() => setSubmitted(false)} onSearch={() => setSubmitted(true)} />
           </div>
           <div className="right" aria-live="polite">
-            <section className="res card empty">
+            <section className="route-empty">
               <h2>{tr ? 'Yoğunluk burada görünecek' : 'Crowding will show up here'}</h2>
               <p className="hint">{submitted
                 ? (tr ? 'Seçimin alındı. Canlı doluluk tahmini henüz hazır değil.' : 'Selection received. Live crowding forecasts are not available yet.')
