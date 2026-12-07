@@ -1,9 +1,10 @@
 import { useMemo, useRef } from 'react';
 import { useInView } from '../../hooks/useInView';
 import {
-  formatPercentLocale,
+  formatOccupancy,
   formatShortDate,
   getCongestionMessages,
+  type Language,
   type Locale,
 } from '../../i18n/congestion';
 import type { DataSource, HourlyForecast } from '../../types/congestion';
@@ -20,6 +21,9 @@ export interface HourlyCrowdingForecastProps {
   errorMessage?: string;
   /** Marks sample values so they are never mistaken for real model output. */
   dataSource?: DataSource;
+  /** UI language, same values as the route form (`'tr' | 'en'`). */
+  language?: Language;
+  /** @deprecated Use `language`. Kept for existing callers. */
   locale?: Locale;
   windowHours?: number;
   className?: string;
@@ -31,10 +35,12 @@ export function HourlyCrowdingForecast({
   isLoading = false,
   errorMessage,
   dataSource = 'live',
-  locale = 'en',
+  language,
+  locale: localeProp,
   windowHours = DEFAULT_WINDOW_HOURS,
   className,
 }: HourlyCrowdingForecastProps) {
+  const locale: Language = language ?? localeProp ?? 'en';
   const t = getCongestionMessages(locale);
   const rootRef = useRef<HTMLElement>(null);
   const inView = useInView(rootRef);
@@ -119,7 +125,7 @@ export function HourlyCrowdingForecast({
           {series.points.map((point) => (
             <tr key={point.minutes}>
               <td>{formatClock(point.date)}</td>
-              <td>{formatPercentLocale(point.occupancy, locale)}</td>
+              <td>{formatOccupancy(point.occupancy, locale)}</td>
               <td>{t.levels[point.level]}</td>
             </tr>
           ))}

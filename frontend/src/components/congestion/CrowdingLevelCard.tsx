@@ -7,7 +7,14 @@ import {
   isValidOccupancy,
   resolveCrowdLevel,
 } from '../../utils/congestionLevels';
-import { formatPercent, formatTravelTime } from '../../utils/formatters';
+import {
+  formatOccupancy,
+  formatPercentLocale,
+  formatShortDate,
+  getCongestionMessages,
+  type Language,
+} from '../../i18n/congestion';
+import { formatClock, parseLocalDateTime } from '../../utils/forecastSeries';
 import { TransportIcon } from './TransportIcon';
 import styles from './CrowdingLevelCard.module.css';
 
@@ -20,6 +27,8 @@ export interface CrowdingLevelCardProps {
   errorMessage?: string;
   /** Marks sample values so they are never mistaken for real model output. */
   dataSource?: DataSource;
+  /** UI language, same values as the route form (`'tr' | 'en'`). Defaults to English. */
+  language?: Language;
   className?: string;
 }
 
@@ -37,13 +46,15 @@ export function CrowdingLevelCard({
   isLoading = false,
   errorMessage,
   dataSource = 'live',
+  language = 'en',
   className,
 }: CrowdingLevelCardProps) {
+  const t = getCongestionMessages(language);
   const rootClass = [styles.card, className].filter(Boolean).join(' ');
 
   if (isLoading) {
     return (
-      <article className={rootClass} aria-busy="true" aria-label="Loading crowding prediction">
+      <article className={rootClass} aria-busy="true" aria-label={t.loadingPrediction}>
         <div className={styles.skeletonHeader} />
         <div className={styles.skeletonValue} />
         <div className={styles.skeletonBar} />
@@ -55,7 +66,7 @@ export function CrowdingLevelCard({
   if (errorMessage) {
     return (
       <article className={`${rootClass} ${styles.stateCard}`} role="alert">
-        <p className={styles.stateTitle}>Prediction unavailable</p>
+        <p className={styles.stateTitle}>{t.predictionUnavailable}</p>
         <p className={styles.stateText}>{errorMessage}</p>
       </article>
     );
@@ -64,10 +75,8 @@ export function CrowdingLevelCard({
   if (!prediction || !isValidOccupancy(prediction.predictedOccupancy)) {
     return (
       <article className={`${rootClass} ${styles.stateCard}`}>
-        <p className={styles.stateTitle}>Not enough data</p>
-        <p className={styles.stateText}>
-          There is not enough historical data to predict crowding for this selection.
-        </p>
+        <p className={styles.stateTitle}>{t.notEnoughData}</p>
+        <p className={styles.stateText}>{t.notEnoughDataText}</p>
       </article>
     );
   }
@@ -75,7 +84,9 @@ export function CrowdingLevelCard({
   const occupancy = clampOccupancy(prediction.predictedOccupancy);
   const level = resolveCrowdLevel(occupancy, prediction.crowdLevel);
   const levelStyle = CROWD_LEVEL_STYLES[level];
-  const travel = formatTravelTime(prediction.travelTime);
+  const travelDate = parseLocalDateTime(prediction.travelTime);
+  const levelLabel = t.levels[level];
+  const value = formatOccupancy(occupancy, language);
   const confidence =
     typeof prediction.confidenceScore === 'number' && Number.isFinite(prediction.confidenceScore)
       ? Math.min(1, Math.max(0, prediction.confidenceScore))
@@ -85,7 +96,7 @@ export function CrowdingLevelCard({
     <article
       className={rootClass}
       data-level={level}
-      aria-label={`Crowding forecast for ${prediction.lineCode ?? prediction.routeName}`}
+      aria-label={t.cardAriaLabel(prediction.lineCode ?? prediction.routeName)}
       style={
         {
           '--level-color': levelStyle.color,
@@ -105,14 +116,14 @@ export function CrowdingLevelCard({
           </div>
           {prediction.stopName && (
             <p className={styles.stopName}>
-              <span className={styles.visuallyHidden}>Stop: </span>
+              <span className={styles.visuallyHidden}>{t.stopPrefix} </span>
               {prediction.stopName}
             </p>
           )}
         </div>
         {dataSource === 'mock' && (
-          <span className={styles.sourceBadge} title="Sample values — not a live model prediction">
-            Sample data
+          <span className={styles.sourceBadge} title={t.sampleDataHint}>
+            {t.sampleData}
           </span>
         )}
       </header>
@@ -120,28 +131,28 @@ export function CrowdingLevelCard({
       <div className={styles.body}>
         <div className={styles.valueRow}>
           <div className={styles.valueBlock}>
-            <span className={styles.caption}>Predicted occupancy</span>
+            <span className={styles.caption}>{t.predictedOccupancy}</span>
             <span className={styles.value} data-testid="occupancy-value">
-              {formatPercent(occupancy)}
+              {value}
             </span>
           </div>
           <span className={styles.levelPill} data-testid="crowd-level">
             <span className={styles.levelDot} aria-hidden="true" />
-            {levelStyle.label}
+            {levelLabel}
           </span>
         </div>
-        <p className={styles.levelDescription}>{levelStyle.description}</p>
+        <p className={styles.levelDescription}>{t.levelDescriptions[level]}</p>
       </div>
 
       <div className={styles.gauge}>
         <div
           className={styles.gaugeTrack}
           role="meter"
-          aria-label="Predicted occupancy"
+          aria-label={t.predictedOccupancy}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(occupancy)}
-          aria-valuetext={`${formatPercent(occupancy)}, ${levelStyle.label} crowding`}
+          aria-valuetext={t.meterValueText(value, levelLabel)}
         >
           {GAUGE_SEGMENTS.map((segment) => (
             <span
@@ -167,12 +178,12 @@ export function CrowdingLevelCard({
 
       <footer className={styles.footer}>
         <div className={styles.meta}>
-          <span className={styles.metaLabel}>Travel time</span>
+          <span className={styles.metaLabel}>{t.travelTime}</span>
           <span className={styles.metaValue}>
-            {travel ? (
+            {travelDate ? (
               <>
-                <time dateTime={prediction.travelTime.replace(' ', 'T')}>{travel.time}</time>
-                <span className={styles.metaSub}> · {travel.date}</span>
+                <time dateTime={prediction.travelTime.replace(' ', 'T')}>{formatClock(travelDate)}</time>
+                <span className={styles.metaSub}> · {formatShortDate(travelDate, language)}</span>
               </>
             ) : (
               prediction.travelTime
@@ -181,9 +192,9 @@ export function CrowdingLevelCard({
         </div>
         {confidence !== null && (
           <div className={`${styles.meta} ${styles.metaRight}`}>
-            <span className={styles.metaLabel}>Model confidence</span>
+            <span className={styles.metaLabel}>{t.modelConfidence}</span>
             <span className={styles.metaValue} data-testid="confidence-value">
-              {formatPercent(confidence * 100)}
+              {formatPercentLocale(confidence * 100, language)}
             </span>
           </div>
         )}

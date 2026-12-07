@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import { useElementWidth } from '../../hooks/useElementWidth';
 import {
+  formatOccupancy,
   formatPercentLocale,
   formatShortDate,
   getCongestionMessages,
@@ -137,18 +138,24 @@ export function CrowdingForecastChart({ series, locale = 'en' }: CrowdingForecas
         {/* X axis */}
         <g aria-hidden="true">
           {series.ticks.map((tick, index) => {
+            // On very narrow charts label every other hour (first and last always shown).
+            const tickSpacing = innerWidth / Math.max(1, series.ticks.length - 1);
+            const showLabel =
+              tickSpacing >= 44 || index === 0 || index === series.ticks.length - 1 || index % 2 === 0;
             const firstOfNewDay = tick.dayOffset > 0 && series.ticks[index - 1]?.dayOffset !== tick.dayOffset;
             return (
               <g key={`x-${tick.minutes}`}>
                 <line x1={x(tick.minutes)} x2={x(tick.minutes)} y1={baseline} y2={baseline + 5} className={styles.axisLine} />
-                <text
-                  x={x(tick.minutes)}
-                  y={baseline + 19}
-                  textAnchor="middle"
-                  className={index === 0 ? styles.axisTextStrong : styles.axisText}
-                >
-                  {formatClock(tick.date)}
-                </text>
+                {showLabel && (
+                  <text
+                    x={x(tick.minutes)}
+                    y={baseline + 19}
+                    textAnchor="middle"
+                    className={index === 0 ? styles.axisTextStrong : styles.axisText}
+                  >
+                    {formatClock(tick.date)}
+                  </text>
+                )}
                 {firstOfNewDay && (
                   <text x={x(tick.minutes)} y={baseline + 34} textAnchor="middle" className={styles.axisDayText}>
                     {t.nextDay}
@@ -186,7 +193,7 @@ export function CrowdingForecastChart({ series, locale = 'en' }: CrowdingForecas
         <g>
           {series.points.map((point, index) => {
             const level = CROWD_LEVEL_STYLES[point.level];
-            const value = formatPercentLocale(point.occupancy, locale);
+            const value = formatOccupancy(point.occupancy, locale);
             const isActive = active === index;
             const px = x(point.minutes);
             const labelAnchor = px - margin.left < 22 ? 'start' : margin.left + innerWidth - px < 22 ? 'end' : 'middle';
@@ -242,7 +249,7 @@ export function CrowdingForecastChart({ series, locale = 'en' }: CrowdingForecas
                 {tooltipPoint.dayOffset > 0 ? ` · ${t.nextDay}` : ''}
               </span>
             </span>
-            <span className={styles.tooltipValue}>{formatPercentLocale(tooltipPoint.occupancy, locale)}</span>
+            <span className={styles.tooltipValue}>{formatOccupancy(tooltipPoint.occupancy, locale)}</span>
             <span className={styles.tooltipLevel}>
               <span
                 className={styles.levelDot}

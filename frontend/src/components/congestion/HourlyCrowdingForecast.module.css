@@ -21,6 +21,7 @@
   --fc-shadow: 0 1px 2px rgba(16, 45, 54, 0.04), 0 8px 24px -12px rgba(16, 45, 54, 0.12);
 
   position: relative;
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -32,6 +33,12 @@
   box-shadow: var(--fc-shadow);
   color: var(--fc-text);
   font-variant-numeric: tabular-nums;
+  /* Isolation from page-level styles (e.g. global h1–h3 or font rules). */
+  font-family: var(--tp-font);
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-align: left;
 
   opacity: 0;
   transform: translateY(14px);
@@ -73,6 +80,9 @@
 
 .title {
   margin: 0;
+  color: var(--fc-text);
+  font-family: inherit;
+  font-stretch: normal;
   font-size: 17px;
   font-weight: 650;
   letter-spacing: -0.01em;
@@ -569,6 +579,55 @@
     border-radius: 14px;
   }
 
+  .horizonList,
+  .skeletonCards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .horizonCard {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'label value'
+      'time pill'
+      'meta meta';
+    align-items: center;
+    column-gap: 12px;
+  }
+
+  .horizonLabel {
+    grid-area: label;
+  }
+
+  .horizonTime {
+    grid-area: time;
+  }
+
+  .horizonValue {
+    grid-area: value;
+    justify-self: end;
+    margin: 0;
+    font-size: 24px;
+  }
+
+  .horizonPill {
+    grid-area: pill;
+    justify-self: end;
+  }
+
+  .horizonMeta,
+  .horizonEmpty {
+    grid-area: meta;
+  }
+
+  .horizonMissing {
+    display: flex;
+  }
+}
+
+/* Narrow component (e.g. the column next to the route form), independent of the viewport */
+@container (max-width: 520px) {
   .horizonList,
   .skeletonCards {
     grid-template-columns: minmax(0, 1fr);

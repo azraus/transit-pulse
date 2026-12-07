@@ -1,4 +1,4 @@
-import { formatPercentLocale, getCongestionMessages, type Locale } from '../../i18n/congestion';
+import { formatOccupancy, formatPercentLocale, getCongestionMessages, type Locale } from '../../i18n/congestion';
 import { CROWD_LEVEL_STYLES } from '../../utils/congestionLevels';
 import {
   findHorizonPoint,
@@ -49,7 +49,7 @@ export function ForecastHorizonCards({
               <time dateTime={point.date.toISOString()}>{formatClock(point.date)}</time>
               {point.dayOffset > 0 && <span className={styles.horizonNextDay}>{t.nextDay}</span>}
             </span>
-            <span className={styles.horizonValue}>{formatPercentLocale(point.occupancy, locale)}</span>
+            <span className={styles.horizonValue}>{formatOccupancy(point.occupancy, locale)}</span>
             <span className={styles.horizonPill}>
               <span className={styles.levelDot} aria-hidden="true" />
               {t.levels[point.level]}

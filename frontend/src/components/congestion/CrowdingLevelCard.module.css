@@ -9,6 +9,12 @@
   gap: 20px;
   min-width: 0;
   padding: 20px 20px 18px;
+  /* Isolation from page-level styles (e.g. global h1–h3 or font rules). */
+  font-family: var(--tp-font);
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-align: left;
   background: var(--tp-surface);
   border: 1px solid var(--tp-border);
   border-radius: 14px;
@@ -70,6 +76,10 @@
 
 .routeName {
   margin: 0;
+  color: var(--tp-text);
+  font-family: inherit;
+  font-stretch: normal;
+  letter-spacing: normal;
   font-size: 15px;
   font-weight: 600;
   line-height: 1.35;
@@ -321,4 +331,51 @@
   .card { padding: 18px 16px 16px; }
   .value { font-size: 38px; }
   .routeTitleRow { flex-direction: column; gap: 6px; }
+}
+
+/* Dark theme: activates when an ancestor sets data-theme="dark". */
+:global([data-theme='dark']) .card {
+  --tp-surface: #10222b;
+  --tp-surface-muted: #162d38;
+  --tp-border: #23404c;
+  --tp-border-strong: #3a5a67;
+  --tp-text: #e8f0f2;
+  --tp-text-muted: #a9bcc3;
+  --tp-text-subtle: #7f979f;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+:global([data-theme='dark']) .lineCode {
+  background: #e8f0f2;
+  color: #10222b;
+}
+
+:global([data-theme='dark']) .routeIcon {
+  color: #9fd8d1;
+}
+
+:global([data-theme='dark']) .levelPill {
+  background: color-mix(in srgb, var(--level-color) 22%, transparent);
+  color: #f2f6f7;
+}
+
+:global([data-theme='dark']) .gaugeMarker {
+  background: #10222b;
+  border-color: #e8f0f2;
+}
+
+:global([data-theme='dark']) .gaugeSegment {
+  opacity: 0.3;
+}
+
+:global([data-theme='dark']) .gaugeSegment[data-active='true'] {
+  opacity: 1;
+}
+
+:global([data-theme='dark']) .skeletonHeader,
+:global([data-theme='dark']) .skeletonValue,
+:global([data-theme='dark']) .skeletonBar,
+:global([data-theme='dark']) .skeletonFooter {
+  background: linear-gradient(90deg, #162d38 0%, #1d3946 50%, #162d38 100%);
+  background-size: 200% 100%;
 }
