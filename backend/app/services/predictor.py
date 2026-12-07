@@ -1,13 +1,50 @@
-from datetime import datetime, timedelta
+import datetime as dt
+from typing import Callable
 
-from app.schemas import PredictionResponse, Route
+from app.schemas import PredictionResponse, Route, TimeSlot
 
-MODEL_VERSION = "baseline-0.1"
+MODEL_VERSION = "baseline-0.3"
 BASE_MIN_PER_STOP = {"metro": 2.0, "bus": 4.0, "tram": 3.0}
 
+# ml/scripts/predict.py ile aynı eşikler ve renkler
+CROWD_COLOR_MAP = {"Low": "green", "Medium": "yellow", "High": "orange", "Very High": "red"}
 
-def predict_eta(route: Route, stop_id: str, now: datetime) -> PredictionResponse:
-    
+
+def map_crowd_level(occupancy: float) -> str:
+    if occupancy < 40:
+        return "Low"
+    if occupancy < 65:
+        return "Medium"
+    if occupancy <= 85:
+        return "High"
+    return "Very High"
+
+
+# Taban doluluk tablosu (% , hafta içi). Model 06:00-23:00 arasını kapsıyor.
+HOURLY_OCCUPANCY = {
+    6: 40, 7: 75, 8: 95, 9: 80, 10: 55, 11: 50,
+    12: 60, 13: 60, 14: 50, 15: 50, 16: 65, 17: 90,
+    18: 95, 19: 75, 20: 50, 21: 40, 22: 30, 23: 20,
+}
+WEEKEND_FACTOR = 0.8
+
+OccupancyFn = Callable[[int, int, dt.date, int], float]
+
+
+def hourly_occupancy(route_id: int, stop_id: int, day: dt.date, hour: int) -> float:
+    """Verilen gün ve saat için doluluk yüzdesi (0-100).
+
+    ML'e geçiş noktası: gerçek modelden saatlik doluluk gelince yalnızca bu
+    fonksiyon değişir (imza aynı kalır). Şimdilik route_id ve stop_id kullanılmıyor.
+    """
+    value = HOURLY_OCCUPANCY[hour]
+    if day.weekday() >= 5:
+        value *= WEEKEND_FACTOR
+    return round(float(value), 1)
+
+
+def predict_eta(route: Route, stop_id: int, now: dt.datetime) -> PredictionResponse:
+    """Taban tahmin: durak sırası x ortalama süre + yoğun saat cezası."""
     idx = next(i for i, s in enumerate(route.stops) if s.id == stop_id)
     eta = (idx + 1) * BASE_MIN_PER_STOP[route.mode]
     rush = now.hour in (7, 8, 9, 17, 18, 19)
@@ -16,8 +53,43 @@ def predict_eta(route: Route, stop_id: str, now: datetime) -> PredictionResponse
     return PredictionResponse(
         route_id=route.id,
         stop_id=stop_id,
-        predicted_arrival=now + timedelta(minutes=eta),
+        predicted_arrival=now + dt.timedelta(minutes=eta),
         eta_minutes=round(eta, 1),
         confidence=0.5 if rush else 0.6,
         model_version=MODEL_VERSION,
     )
+
+
+def find_calmest_slots(
+    route_id: int,
+    stop_id: int,
+    day: dt.date,
+    start: dt.time,
+    end: dt.time,
+    n: int = 3,
+    occupancy_fn: OccupancyFn = hourly_occupancy,
+) -> list[TimeSlot]:
+    """[start, end) aralığındaki tam saatler (HH:00) arasından en sakin n tanesi.
+
+    Model saat başı tahmin ürettiği için dilimler tam saatlerdir (08:00, 09:00...).
+    Sıralama: doluluk artan, eşitlikte erken saat önce. 06:00-23:00 dışı saat yok.
+    """
+    start_min = start.hour * 60 + start.minute
+    end_min = end.hour * 60 + end.minute
+    candidates: list[tuple[float, int]] = []
+    for hour in range(6, 24):
+        if start_min <= hour * 60 < end_min:
+            candidates.append((occupancy_fn(route_id, stop_id, day, hour), hour))
+    candidates.sort()
+    slots = []
+    for occ, hour in candidates[:n]:
+        level = map_crowd_level(occ)
+        slots.append(
+            TimeSlot(
+                timestamp=f"{day.isoformat()} {hour:02d}:00",
+                predicted_occupancy=occ,
+                crowd_level=level,
+                color=CROWD_COLOR_MAP[level],
+            )
+        )
+    return slots
