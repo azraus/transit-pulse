@@ -1,10 +1,10 @@
-from datetime import datetime
+﻿from datetime import datetime
 
 from fastapi import APIRouter, HTTPException
 
 from app.data import get_route
 from app.schemas import PredictionRequest, PredictionResponse
-from app.services.predictor import predict_eta
+from app.services.predictor import find_calmest_slots, predict_eta
 
 router = APIRouter(prefix="/api", tags=["predictions"])
 
@@ -17,4 +17,9 @@ def create_prediction(body: PredictionRequest):
     if not any(s.id == body.stop_id for s in route.stops):
         raise HTTPException(404, f"Durak bu rotada yok: {body.stop_id}")
     now = body.requested_at or datetime.now()
-    return predict_eta(route, body.stop_id, now)
+    result = predict_eta(route, body.stop_id, now)
+    if body.date is not None:
+        result.calmest_slots = find_calmest_slots(
+            body.route_id, body.stop_id, body.date, body.start_time, body.end_time
+        )
+    return result
