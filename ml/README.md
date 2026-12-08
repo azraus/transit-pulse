@@ -11,7 +11,10 @@
 
 ## 2. ML Tahmin Modeli (SCRUM-11 / TP-02)
 - `scripts/train_model.py`: Öznitelik mühendisliği (döngüsel saat/gün + tarihsel ortalama), RandomForestRegressor & RandomForestClassifier eğitimi ve doğrulama
-- `scripts/predict.py`: Seçilen saat + önümüzdeki 1, 3 ve 6 saat için doluluk yüzdesi, 4 seviyeli kategori, güven skoru ve en sakin 3 saat önerisi
+- `scripts/predict.py`:
+  - `predict_crowding(...)`: Seçilen saat + önümüzdeki 1, 3 ve 6 saat için tahmin ve en sakin 3 saat önerisi
+  - `predict_hourly_occupancy(route_id, stop_id, day, hour) -> float`: Backend `OccupancyFn` (`Callable[[int, int, dt.date, int], float]`) imzasıyla birebir uyumlu tek saatlik doluluk yüzdesi
+  - `predict_hourly_range(route_id, stop_id, day, start_hour, end_hour)`: Belirli saat aralığı için toplu (tek inference) saatlik tahmin listesi
 - `models/crowding_model.joblib`: Eğitilmiş model paketi (5.26 MB)
 - `models/model_metrics.json`: Doğrulama metrikleri (**Accuracy: %88.29**, **MAE: 3.693**, **RMSE: 4.941**, **F1: 0.8827** — NFR-04 ≥%80 geçti)
 
@@ -24,7 +27,15 @@
     python3 ml/scripts/train_model.py
     python3 ml/scripts/predict.py
 
-## Backend (FastAPI) Kullanım Örneği
-    from ml.scripts.predict import predict_crowding
+## Backend (FastAPI) Kullanım Örnekleri
+    import datetime as dt
+    from ml.scripts.predict import predict_crowding, predict_hourly_occupancy, predict_hourly_range
 
+    # 1) Tek saatlik doluluk (backend OccupancyFn ile birebir uyumlu)
+    occ = predict_hourly_occupancy(1, 1, dt.date(2026, 4, 6), 8)  # float (0.0-100.0)
+
+    # 2) Belirli saat aralığı (toplu tahmin)
+    slots = predict_hourly_range(1, 1, dt.date(2026, 4, 6), start_hour=8, end_hour=18)
+
+    # 3) +1 / +3 / +6 saatlik tahmin
     result = predict_crowding(route_id=1, stop_id=1, date_str="2026-04-06", time_str="08:30")
