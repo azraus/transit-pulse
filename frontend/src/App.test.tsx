@@ -57,3 +57,33 @@ it('hides the mock controls on the normal form URL', () => {
   render(<App />);
   expect(screen.queryByLabelText('Örnek hata durumu')).not.toBeInTheDocument();
 });
+
+it('uses the API catalog IDs and displays sample results for the selected time range', async () => {
+  window.history.replaceState(null, '', '/');
+  const fetchApi = vi.fn()
+    .mockResolvedValueOnce({ ok: true, json: async () => [
+      { id: 2, short_name: '114', long_name: 'Ulus', stops: [{ id: 4, name: 'Ulus' }] },
+    ] })
+    .mockResolvedValueOnce({ ok: true, json: async () => ({
+      model_version: 'baseline-0.3',
+      calmest_slots: [{ timestamp: '2026-12-09 11:00', predicted_occupancy: 50, crowd_level: 'Medium' }],
+    }) });
+  vi.stubGlobal('fetch', fetchApi);
+  const user = userEvent.setup();
+  render(<App />);
+
+  await user.click(await screen.findByRole('radio', { name: '114 Ulus' }));
+  await user.click(screen.getByRole('radio', { name: 'Ulus' }));
+  await user.click(screen.getByRole('button', { name: 'Yoğunluğu sorgula' }));
+
+  expect(fetchApi.mock.calls[0][0]).toBe('/api/routes');
+  const [url, request] = fetchApi.mock.calls[1];
+  expect(url).toBe('/api/predictions');
+  expect(request.method).toBe('POST');
+  expect(JSON.parse(request.body)).toEqual({
+    route_id: 2, stop_id: 4, date: screen.getByLabelText('Gün').getAttribute('value'),
+    start_time: '08:30', end_time: '12:00',
+  });
+  expect(await screen.findByText(/11:00 · 50% · Orta/)).toBeVisible();
+  expect(screen.getByText('Örnek doluluk değerleri')).toBeVisible();
+});
