@@ -1,6 +1,6 @@
 import json
 import time
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -36,6 +36,14 @@ def load_bundle(model_path: Path = MODEL_PATH) -> dict[str, Any]:
     if _BUNDLE_CACHE is None:
         _BUNDLE_CACHE = joblib.load(model_path)
     return _BUNDLE_CACHE
+
+
+def _normalize_date(day: date | datetime | str) -> date:
+    if isinstance(day, str):
+        return datetime.strptime(day, "%Y-%m-%d").date()
+    if isinstance(day, datetime):
+        return day.date()
+    return day
 
 
 def _build_feature_rows(
@@ -81,6 +89,82 @@ def _build_feature_rows(
             }
         )
     return pd.DataFrame(rows)[bundle["feature_cols"]]
+
+
+def predict_hourly_occupancy(
+    route_id: int,
+    stop_id: int,
+    day: date | datetime | str,
+    hour: int,
+    temperature: float | None = None,
+    precipitation: float | None = None,
+    is_holiday: int = 0,
+) -> float:
+    """Verilen hat, durak, gun ve saat icin tahmini doluluk yuzdesini (0.0-100.0) dondurur.
+
+    Backend OccupancyFn = Callable[[int, int, dt.date, int], float] imzasiyla birebir uyumludur.
+    """
+    hour_int = int(hour)
+    if not 0 <= hour_int <= 23:
+        raise ValueError(f"hour 0-23 arasinda olmali, gelen: {hour}")
+
+    target_date = _normalize_date(day)
+    ts = datetime(target_date.year, target_date.month, target_date.day, hour_int, 0)
+
+    bundle = load_bundle()
+    X = _build_feature_rows(
+        bundle, route_id, stop_id, [ts], temperature, precipitation, is_holiday
+    )
+    occ = float(np.clip(bundle["regressor"].predict(X)[0], 0.0, 100.0))
+    return round(occ, 1)
+
+
+def predict_hourly_range(
+    route_id: int,
+    stop_id: int,
+    day: date | datetime | str,
+    start_hour: int = 6,
+    end_hour: int = 23,
+    temperature: float | None = None,
+    precipitation: float | None = None,
+    is_holiday: int = 0,
+) -> list[dict[str, Any]]:
+    """[start_hour, end_hour] araligindaki tam saatler icin toplu yogunluk tahmin listesi dondurur."""
+    start_h, end_h = int(start_hour), int(end_hour)
+    if not (0 <= start_h <= end_h <= 23):
+        raise ValueError(f"Gecersiz saat araligi: {start_hour}-{end_hour}")
+
+    target_date = _normalize_date(day)
+    timestamps = [
+        datetime(target_date.year, target_date.month, target_date.day, h, 0)
+        for h in range(start_h, end_h + 1)
+    ]
+
+    bundle = load_bundle()
+    X = _build_feature_rows(
+        bundle, route_id, stop_id, timestamps, temperature, precipitation, is_holiday
+    )
+    occ_preds = np.clip(bundle["regressor"].predict(X), 0.0, 100.0)
+    proba_preds = bundle["classifier"].predict_proba(X)
+    classes = list(bundle["classifier"].classes_)
+
+    slots: list[dict[str, Any]] = []
+    for idx, ts in enumerate(timestamps):
+        occ = round(float(occ_preds[idx]), 1)
+        level = map_crowd_level(occ)
+        probs = {str(cls): round(float(p), 3) for cls, p in zip(classes, proba_preds[idx])}
+        confidence = round(float(max(probs.get(level, 0.0), max(probs.values()))), 2)
+        slots.append(
+            {
+                "timestamp": ts.strftime("%Y-%m-%d %H:%M"),
+                "duration_minutes": 60,
+                "predicted_occupancy": occ,
+                "crowd_level": level,
+                "color": CROWD_COLOR_MAP[level],
+                "confidence_score": confidence,
+            }
+        )
+    return slots
 
 
 def predict_crowding(
