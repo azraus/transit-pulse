@@ -67,6 +67,15 @@ export function RouteForm({ language = 'tr', onChange, onSearch, value, onValueC
     onChange?.();
   }
 
+  function pickQuickTime(time: string) {
+    const next = { ...selection, time };
+    if (catalog && invalidTimeRange(next)) {
+      const hour = Number(time.slice(0, 2)) + 3;
+      next.endTime = `${String(hour).padStart(2, '0')}:${time.slice(3)}`;
+    }
+    change(next);
+  }
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setAttempted(true);
@@ -121,7 +130,7 @@ export function RouteForm({ language = 'tr', onChange, onSearch, value, onValueC
         {invalidRange && <p className="field-error" id={`${formId}-range-error`} role="alert">{timeRangeMessage(language)}</p>}
         <div className="quick" role="group" aria-label={tr ? 'Hızlı saat seçimi' : 'Quick time'}>
           {['08:30', '12:30', '18:00'].map(time => (
-            <button type="button" key={time} aria-pressed={selection.time === time} onClick={() => change({ time })}>
+            <button type="button" key={time} aria-pressed={selection.time === time} onClick={() => pickQuickTime(time)}>
               {time}
             </button>
           ))}
