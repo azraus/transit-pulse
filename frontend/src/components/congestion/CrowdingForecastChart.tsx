@@ -126,7 +126,13 @@ export function CrowdingForecastChart({ series, locale = 'en' }: CrowdingForecas
               y2={baseline}
               className={styles.midnightLine}
             />
-            <text x={x(series.midnightMinutes) + 6} y={margin.top - 8} className={styles.midnightText}>
+            {/* Near the right edge (narrow charts) the date sits left of the line so it is not clipped. */}
+            <text
+              x={x(series.midnightMinutes) + (x(series.midnightMinutes) > width - 72 ? -6 : 6)}
+              y={margin.top - 8}
+              textAnchor={x(series.midnightMinutes) > width - 72 ? 'end' : 'start'}
+              className={styles.midnightText}
+            >
               {formatShortDate(
                 new Date(series.departure.getFullYear(), series.departure.getMonth(), series.departure.getDate() + 1),
                 locale,

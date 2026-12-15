@@ -4,14 +4,14 @@
  * viewport. Typography is set explicitly to stay independent of page-level CSS.
  */
 .panel {
-  --rp-text: var(--tp-text, #172b35);
-  --rp-text-muted: var(--tp-text-muted, #4f626b);
-  --rp-border: var(--tp-border, #e1e7ea);
-  --rp-border-strong: var(--tp-border-strong, #c3ced3);
-  --rp-surface-muted: var(--tp-surface-muted, #f0f3f4);
-  --rp-chip-bg: var(--tp-navy, #102d36);
-  --rp-chip-text: #ffffff;
-  --rp-accent: var(--tp-teal, #147d75);
+  --rp-text: var(--tp-text, #172849);
+  --rp-text-muted: var(--tp-text-muted, #51627e);
+  --rp-border: var(--tp-border, #dce4f3);
+  --rp-border-strong: var(--tp-border-strong, #91a7d9);
+  --rp-surface-muted: var(--tp-surface-muted, #f7f9ff);
+  --rp-chip-bg: var(--tp-accent, #a2b8e8);
+  --rp-chip-text: var(--tp-accent-text, #192b4d);
+  --rp-accent: var(--tp-teal, #333f8f);
 
   container-type: inline-size;
   display: flex;
@@ -27,14 +27,14 @@
 }
 
 :global([data-theme='dark']) .panel {
-  --rp-text: #e8f0f2;
-  --rp-text-muted: #a9bcc3;
-  --rp-border: #23404c;
-  --rp-border-strong: #3a5a67;
-  --rp-surface-muted: #162d38;
-  --rp-chip-bg: #e8f0f2;
-  --rp-chip-text: #10222b;
-  --rp-accent: #4fc0b4;
+  --rp-text: #eef2ff;
+  --rp-text-muted: #b5c0da;
+  --rp-border: #43516d;
+  --rp-border-strong: #43516d;
+  --rp-surface-muted: #171e30;
+  --rp-chip-bg: var(--tp-accent, #a2b8e8);
+  --rp-chip-text: var(--tp-accent-text, #192b4d);
+  --rp-accent: #a2b8e8;
 }
 
 .header {
@@ -53,10 +53,10 @@
   color: var(--rp-text);
   font-family: inherit;
   font-size: 20px;
-  font-weight: 650;
-  font-stretch: normal;
+  font-weight: 800;
+  font-stretch: 108%;
   line-height: 1.25;
-  letter-spacing: -0.015em;
+  letter-spacing: normal;
 }
 
 .trip {
@@ -154,14 +154,14 @@
   min-height: 200px;
   padding: 24px;
   border: 1px dashed var(--rp-border);
-  border-radius: 16px;
+  border-radius: var(--tp-radius-card);
   background: var(--rp-surface-muted);
 }
 
 .stateTitle {
   margin: 0;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 800;
   color: var(--rp-text);
 }
 

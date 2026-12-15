@@ -102,8 +102,8 @@ export function CongestionResultsPanel({
         )}
       </div>
       {dataSource === 'mock' && results && !isLoading && (
-        <span className={styles.sourceBadge} title={t.sampleDataHint}>
-          {t.sampleData}
+        <span className={styles.sourceBadge} title={t.sampleDataHint} data-testid="results-demo-badge">
+          {t.demoNotice}
         </span>
       )}
     </header>

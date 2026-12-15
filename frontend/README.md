@@ -63,6 +63,18 @@ compares only the forecast points already on the chart.
 
 Integration issues and proposals: [`docs/scrum-23-integration.md`](docs/scrum-23-integration.md).
 
+## Route page (SCRUM-23, Urban Signature design)
+
+`App.tsx` renders the route page from the team's final design reference: header with
+the TransitPulse wordmark, city banner, the route form (line and stop dropdowns) and
+`UrbanResults` (status card, horizontal hourly forecast with the "quietest option"
+label, quieter departures). Design tokens live in `src/styles/urban.css`;
+`src/styles/urban-team-bridge.css` adapts the form and the alert to the design without
+changing their files. Integration details: [`docs/scrum-23-integration.md`](docs/scrum-23-integration.md).
+
+Banner image: `src/assets/urban-banner.webp` was generated with ChatGPT (AI-generated
+image) for the team's design reference and is used unchanged as decorative artwork.
+
 ## Crowding Level Card (SCRUM-23)
 
 ```tsx
@@ -101,8 +113,17 @@ Taken from `map_crowd_level()` in `ml/scripts/predict.py`, so the UI always matc
 The project report lists 65% and 85% in two ranges; the model puts both into **High**, and the
 frontend follows the model. If the API sends `crowd_level`, that value is used as-is.
 
+## Font
+
+The shared UI font is **Archivo** (variable weight and width), agreed by the frontend team and
+used by the route form and the congestion components. It is bundled from
+[`@fontsource-variable/archivo`](https://fontsource.org/fonts/archivo) and imported once in
+`src/main.tsx` (and in the component preview). Archivo is © The Archivo Project Authors and
+licensed under the SIL Open Font License 1.1; the licence text ships with the package
+(`node_modules/@fontsource-variable/archivo/LICENSE`).
+
 ## Data status
 
-The backend API is not implemented yet, so the component preview uses **sample data**
-(`src/mocks/predictionMock.ts`). These are not real model predictions. Live integration and
-the < 2 s end-to-end test are tracked in SCRUM-24.
+The route page and the component preview use **demo data** (`src/mocks/demoResults.ts`,
+`src/mocks/predictionMock.ts`) and label it as such. These are not real model predictions.
+Live integration and the < 2 s end-to-end test are tracked in SCRUM-24 (PR #9).

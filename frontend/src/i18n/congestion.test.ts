@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CONGESTION_MESSAGES, formatOccupancy } from './congestion';
+import { getCrowdLevel } from '../utils/congestionLevels';
 
 describe('formatOccupancy', () => {
   it.each([
@@ -30,5 +31,31 @@ describe('messages', () => {
       expect(Object.values(t.levelDescriptions).every((text) => text.length > 0)).toBe(true);
     }
     expect(CONGESTION_MESSAGES.tr.levels['Very High']).toBe('Çok Yüksek');
+  });
+});
+
+describe('formatOccupancy never contradicts the crowd level (report §9.1 thresholds)', () => {
+  it.each([
+    [39.95, 'en', '39.95%'],
+    [39.999, 'en', '39.99%'],
+    [64.96, 'tr', '%64,96'],
+    [64.999, 'tr', '%64,99'],
+    [85.001, 'en', '85.01%'],
+    [85.04, 'tr', '%85,04'],
+    [85.06, 'en', '85.1%'],
+    [76, 'tr', '%76'],
+    [76, 'en', '76%'],
+  ] as const)('%s (%s) → %s', (value, locale, expected) => {
+    expect(formatOccupancy(value, locale)).toBe(expected);
+  });
+
+  it('keeps the shown number in the same level for values around every threshold', () => {
+    for (const threshold of [40, 65, 85]) {
+      for (let step = -200; step <= 200; step += 1) {
+        const value = threshold + step / 1000;
+        const shown = Number(formatOccupancy(value, 'en').replace('%', ''));
+        expect(getCrowdLevel(shown), `${value} shown as ${shown}`).toBe(getCrowdLevel(value));
+      }
+    }
   });
 });

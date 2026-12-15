@@ -55,3 +55,12 @@ describe('helpers', () => {
     }
   });
 });
+
+describe('crowd-level colours (project report §9.1, shared design reference)', () => {
+  it('uses green, yellow, orange and red for Low, Medium, High and Very High', () => {
+    expect(CROWD_LEVEL_STYLES.Low.color).toBe('#16A34A');
+    expect(CROWD_LEVEL_STYLES.Medium.color).toBe('#EAB308');
+    expect(CROWD_LEVEL_STYLES.High.color).toBe('#F97316');
+    expect(CROWD_LEVEL_STYLES['Very High'].color).toBe('#DC2626');
+  });
+});

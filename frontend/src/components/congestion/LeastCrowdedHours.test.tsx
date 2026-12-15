@@ -39,7 +39,7 @@ describe('LeastCrowdedHours', () => {
     expect(within(best).getByText('28%')).toBeInTheDocument();
     expect(within(best).getByText('Low')).toBeInTheDocument();
     expect(best).toHaveAttribute('data-best', 'true');
-    expect(best.style.getPropertyValue('--level-color')).toBe('#2E9E5B');
+    expect(best.style.getPropertyValue('--level-color')).toBe('#16A34A');
     expect(within(other).getByText('Alternative')).toBeInTheDocument();
     expect(other).toHaveAttribute('data-level', 'Medium');
   });

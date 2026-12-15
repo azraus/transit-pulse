@@ -16,6 +16,8 @@ export interface CongestionMessages {
   forecastSubtitle: (hours: number, time: string, date: string) => string;
   sampleData: string;
   sampleDataHint: string;
+  /** Panel-level label when the results are demo values (no live backend yet). */
+  demoNotice: string;
   occupancy: string;
   departure: string;
   horizon: (hours: number) => string;
@@ -93,6 +95,7 @@ const en: CongestionMessages = {
   forecastSubtitle: (hours, time, date) => `Next ${hours} hours from ${time} · ${date}`,
   sampleData: 'Sample data',
   sampleDataHint: 'Sample values — not a live model prediction',
+  demoNotice: 'Demo data — not a live prediction',
   occupancy: 'Occupancy',
   departure: 'Departure',
   horizon: (hours) => `+${hours} ${hours === 1 ? 'hour' : 'hours'}`,
@@ -175,6 +178,7 @@ const tr: CongestionMessages = {
   forecastSubtitle: (hours, time, date) => `${time} itibarıyla önümüzdeki ${hours} saat · ${date}`,
   sampleData: 'Örnek veri',
   sampleDataHint: 'Örnek değerler — canlı model tahmini değildir',
+  demoNotice: 'Demo verisi — gerçek tahmin değil',
   occupancy: 'Doluluk',
   departure: 'Kalkış',
   horizon: (hours) => `+${hours} saat`,
@@ -263,15 +267,34 @@ export function formatPercentLocale(value: number, locale: Locale = 'en'): strin
 }
 
 /**
- * Occupancy text. Normally rounded to a whole number; when rounding would push
- * the value into another crowd level (e.g. 64.9 → "65%", but 64.9 is Medium),
- * one decimal is kept so the number and the colour never contradict each other.
+ * Occupancy text. Normally rounded to a whole number. When rounding would push
+ * the value into another crowd level, decimals are shown so the number and the
+ * colour never contradict each other:
+ *   64.9 → "64.9%" (Medium, not "65%"), 39.96 → "39.96%" (Low, not "40.0%"),
+ *   85.001 → "85.01%" (Very High, not "85.0%").
+ * Up to two decimals are used; if even two would cross the threshold, the value
+ * is cut towards its own level (by less than 0.01 points).
  */
 export function formatOccupancy(value: number, locale: Locale = 'en'): string {
-  const rounded = Math.round(value);
-  const crossesThreshold = getCrowdLevel(rounded) !== getCrowdLevel(value);
-  if (!crossesThreshold) return formatPercentLocale(value, locale);
-  const text = (Math.round(value * 10) / 10).toFixed(1);
+  const level = getCrowdLevel(value);
+  if (getCrowdLevel(Math.round(value)) === level) return formatPercentLocale(value, locale);
+  let shown: number | null = null;
+  let decimals = 1;
+  for (const d of [1, 2]) {
+    const factor = 10 ** d;
+    const candidate = Math.round(value * factor) / factor;
+    if (getCrowdLevel(candidate) === level) {
+      shown = candidate;
+      decimals = d;
+      break;
+    }
+  }
+  if (shown === null) {
+    decimals = 2;
+    const down = Math.floor(value * 100) / 100;
+    shown = getCrowdLevel(down) === level ? down : Math.ceil(value * 100) / 100;
+  }
+  const text = shown.toFixed(decimals);
   const localized = locale === 'tr' ? text.replace('.', ',') : text;
   return locale === 'tr' ? `%${localized}` : `${localized}%`;
 }

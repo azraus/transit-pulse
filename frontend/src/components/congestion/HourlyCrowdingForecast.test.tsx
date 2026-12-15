@@ -184,6 +184,39 @@ describe('HourlyCrowdingForecast', () => {
     expect(within(screen.getByTestId('horizon-3')).getByText('Ertesi gün')).toBeInTheDocument();
   });
 
+  it('keeps the next-day date inside the chart when midnight is at the right edge', () => {
+    class ResizeObserverMock {
+      private readonly callback: ResizeObserverCallback;
+      constructor(callback: ResizeObserverCallback) {
+        this.callback = callback;
+      }
+      observe(target: Element) {
+        this.callback([{ target, contentRect: { width: 326 } } as unknown as ResizeObserverEntry], this as unknown as ResizeObserver);
+      }
+      disconnect() {}
+      unobserve() {}
+    }
+    vi.stubGlobal('ResizeObserver', ResizeObserverMock);
+    const evening: HourlyForecast = {
+      departureTime: '2026-12-07 18:00',
+      points: [
+        { timestamp: '2026-12-07 18:00', horizonHours: 0, predictedOccupancy: 81, crowdLevel: 'High' },
+        { timestamp: '2026-12-07 19:00', horizonHours: 1, predictedOccupancy: 68, crowdLevel: 'High' },
+        { timestamp: '2026-12-07 21:00', horizonHours: 3, predictedOccupancy: 24, crowdLevel: 'Low' },
+        { timestamp: '2026-12-08 00:00', horizonHours: 6, predictedOccupancy: 4, crowdLevel: 'Low' },
+      ],
+    };
+    render(<HourlyCrowdingForecast forecast={evening} />);
+    const label = screen.getByTestId('midnight-marker').querySelector('text');
+    expect(label).toHaveAttribute('text-anchor', 'end');
+    expect(Number(label?.getAttribute('x'))).toBeLessThanOrEqual(326);
+  });
+
+  it('places the next-day date after the midnight line when there is room', () => {
+    render(<HourlyCrowdingForecast forecast={MOCK_FORECAST_LATE_EVENING} />);
+    expect(screen.getByTestId('midnight-marker').querySelector('text')).toHaveAttribute('text-anchor', 'start');
+  });
+
   it('fits the chart into a narrow (mobile) container without overflow', () => {
     class ResizeObserverMock {
       private readonly callback: ResizeObserverCallback;

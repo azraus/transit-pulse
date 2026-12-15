@@ -54,9 +54,15 @@ describe('CongestionResultsPanel', () => {
     expect(screen.queryByText('Best time to travel')).not.toBeInTheDocument();
   });
 
-  it('shows one sample-data badge for the whole panel', () => {
+  it('shows one demo-data badge for the whole panel', () => {
     render(<CongestionResultsPanel query={MOCK_QUERY_MORNING} results={MOCK_RESULTS_MORNING} dataSource="mock" />);
-    expect(screen.getAllByText('Sample data')).toHaveLength(1);
+    expect(screen.getAllByText('Demo data — not a live prediction')).toHaveLength(1);
+    expect(screen.queryByText('Sample data')).not.toBeInTheDocument();
+  });
+
+  it('labels demo data in Turkish', () => {
+    render(<CongestionResultsPanel query={MOCK_QUERY_MORNING} results={MOCK_RESULTS_MORNING} dataSource="mock" language="tr" />);
+    expect(screen.getByTestId('results-demo-badge')).toHaveTextContent('Demo verisi — gerçek tahmin değil');
   });
 
   it('renders loading, error and empty states', () => {

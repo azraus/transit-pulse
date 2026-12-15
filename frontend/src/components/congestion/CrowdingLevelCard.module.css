@@ -17,8 +17,8 @@
   text-align: left;
   background: var(--tp-surface);
   border: 1px solid var(--tp-border);
-  border-radius: 14px;
-  box-shadow: 0 1px 2px rgba(16, 45, 54, 0.04);
+  border-radius: var(--tp-radius-card);
+  box-shadow: var(--tp-shadow-card);
   color: var(--tp-text);
   overflow: hidden;
 }
@@ -66,8 +66,8 @@
   margin-top: 1px;
   padding: 2px 7px;
   border-radius: 6px;
-  background: var(--tp-navy);
-  color: #fff;
+  background: var(--tp-accent);
+  color: var(--tp-accent-text);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -81,7 +81,7 @@
   font-stretch: normal;
   letter-spacing: normal;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.35;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -136,9 +136,9 @@
 
 .value {
   font-size: 44px;
-  font-weight: 650;
+  font-weight: 800;
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
   color: var(--tp-text);
 }
@@ -210,7 +210,7 @@
   border-radius: 50%;
   background: #fff;
   border: 3px solid var(--tp-navy);
-  box-shadow: 0 1px 3px rgba(16, 45, 54, 0.25);
+  box-shadow: 0 1px 3px rgba(22, 41, 87, 0.25);
   transform: translate(-50%, -50%);
 }
 
@@ -278,7 +278,7 @@
 .stateTitle {
   margin: 0;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 800;
 }
 
 .stateText {
@@ -294,7 +294,7 @@
 .skeletonBar,
 .skeletonFooter {
   border-radius: 8px;
-  background: linear-gradient(90deg, #eef1f3 0%, #f6f8f9 50%, #eef1f3 100%);
+  background: linear-gradient(90deg, #e9effc 0%, #f7f9ff 50%, #e9effc 100%);
   background-size: 200% 100%;
   animation: shimmer 1.4s ease-in-out infinite;
 }
@@ -335,23 +335,23 @@
 
 /* Dark theme: activates when an ancestor sets data-theme="dark". */
 :global([data-theme='dark']) .card {
-  --tp-surface: #10222b;
-  --tp-surface-muted: #162d38;
-  --tp-border: #23404c;
-  --tp-border-strong: #3a5a67;
-  --tp-text: #e8f0f2;
-  --tp-text-muted: #a9bcc3;
-  --tp-text-subtle: #7f979f;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --tp-surface: #20283b;
+  --tp-surface-muted: #171e30;
+  --tp-border: #43516d;
+  --tp-border-strong: #43516d;
+  --tp-text: #eef2ff;
+  --tp-text-muted: #b5c0da;
+  --tp-text-subtle: #b5c0da;
+  box-shadow: var(--tp-shadow-card);
 }
 
 :global([data-theme='dark']) .lineCode {
-  background: #e8f0f2;
-  color: #10222b;
+  background: var(--tp-accent);
+  color: var(--tp-accent-text);
 }
 
 :global([data-theme='dark']) .routeIcon {
-  color: #9fd8d1;
+  color: #b2c3ff;
 }
 
 :global([data-theme='dark']) .levelPill {
@@ -360,8 +360,8 @@
 }
 
 :global([data-theme='dark']) .gaugeMarker {
-  background: #10222b;
-  border-color: #e8f0f2;
+  background: #20283b;
+  border-color: #eef2ff;
 }
 
 :global([data-theme='dark']) .gaugeSegment {
@@ -376,6 +376,6 @@
 :global([data-theme='dark']) .skeletonValue,
 :global([data-theme='dark']) .skeletonBar,
 :global([data-theme='dark']) .skeletonFooter {
-  background: linear-gradient(90deg, #162d38 0%, #1d3946 50%, #162d38 100%);
+  background: linear-gradient(90deg, #171e30 0%, #20283b 50%, #171e30 100%);
   background-size: 200% 100%;
 }
