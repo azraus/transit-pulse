@@ -229,7 +229,7 @@ describe('route page with the congestion results panel', () => {
     const user = userEvent.setup();
     render(<App />);
     await search(user);
-    expect(screen.getByRole('button', { name: '08:30' })).toHaveAttribute('aria-pressed', 'true'); 
+    expect(screen.getByRole('button', { name: '08:30' })).toHaveAttribute('aria-pressed', 'true');
     await user.click(screen.getAllByRole('button', { name: 'Bu saati seç: 7 Ara 11:30' })[0]);
     expect(screen.getByRole('button', { name: '08:30' })).toHaveAttribute('aria-pressed', 'false');
   });
@@ -259,9 +259,16 @@ it('submits V3 dropdown IDs to the API and reuses the range when a result time i
       route_id: 2, stop_id: 4, date: '2026-12-07', start_time: '08:30', end_time: '12:00',
     });
     expect(screen.getByTestId('results-demo-badge')).toBeVisible();
+    expect(screen.getByText('Doluluk kartı ve saatlik tahmin için henüz yeterli veri yok.')).toBeVisible();
     await user.click(slot);
     expect(screen.getByLabelText('Başlangıç saati')).toHaveValue('10:00');
     expect(JSON.parse(fetchApi.mock.calls[2][1].body)).toMatchObject({ start_time: '10:00', end_time: '12:00' });
+
+    await user.click(screen.getByRole('button', { name: '12:30' }));
+    expect(screen.getByLabelText('Bitiş saati')).toHaveValue('15:30');
+    await user.click(screen.getByRole('button', { name: '18:00' }));
+    expect(screen.getByLabelText('Bitiş saati')).toHaveValue('21:00');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   } finally {
     vi.unstubAllGlobals();
   }

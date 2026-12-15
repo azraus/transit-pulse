@@ -135,6 +135,9 @@ export default function App() {
     output = (
       <article className="tpu-card">
         <div className="tpu-cardhead"><h3>{t.quiet}</h3></div>
+        <p className="tpu-sub">{tr
+          ? 'Doluluk kartı ve saatlik tahmin için henüz yeterli veri yok.'
+          : 'There is not enough data yet for the crowding card or hourly forecast.'}</p>
         <div className="tpu-quiet-list">
           {result.prediction.calmest_slots?.map(slot => {
             const time = parseLocalDateTime(slot.timestamp);
