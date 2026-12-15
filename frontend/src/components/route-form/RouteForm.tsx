@@ -1,10 +1,11 @@
 import { useId, useState } from 'react';
 import type { FormEvent } from 'react';
-import type { RouteSelection } from '../../types/route';
+import type { RouteSelection, TransitRoute } from '../../types/route';
 import { routes } from './routes';
 import { initialRouteSelection, invalidTimeRange, timeRangeMessage } from './routeSelection';
 
 interface RouteFormProps {
+  catalog?: TransitRoute[];
   language?: 'tr' | 'en';
   onChange?: () => void;
   onSearch: (selection: RouteSelection) => void;
@@ -46,13 +47,14 @@ function Chevron() {
   return <svg {...iconProps} className="select-icon select-chevron"><path d="m6 9 6 6 6-6" /></svg>;
 }
 
-export function RouteForm({ language = 'tr', onChange, onSearch, value, onValueChange }: RouteFormProps) {
+export function RouteForm({ language = 'tr', onChange, onSearch, value, onValueChange, catalog }: RouteFormProps) {
   const [internal, setInternal] = useState<RouteSelection>(initialRouteSelection);
   const selection = value ?? internal;
   const [attempted, setAttempted] = useState(false);
   const formId = useId();
   const tr = language === 'tr';
-  const route = routes.find(item => item.id === selection.routeId);
+  const availableRoutes = catalog ?? routes;
+  const route = availableRoutes.find(item => item.id === selection.routeId);
   const missingStop = !route?.stops.some(stop => stop.id === selection.stopId);
   // Only active when a time range is in use (SCRUM-24). Shown at once, so a time picked
   // from the results ("Bu saati seç") that breaks the range is flagged without a submit.
@@ -63,6 +65,15 @@ export function RouteForm({ language = 'tr', onChange, onSearch, value, onValueC
     if (value === undefined) setInternal(updated);
     onValueChange?.(updated);
     onChange?.();
+  }
+
+  function pickQuickTime(time: string) {
+    const next = { ...selection, time };
+    if (catalog && invalidTimeRange(next)) {
+      const hour = Number(time.slice(0, 2)) + 3;
+      next.endTime = `${String(hour).padStart(2, '0')}:${time.slice(3)}`;
+    }
+    change(next);
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -81,8 +92,8 @@ export function RouteForm({ language = 'tr', onChange, onSearch, value, onValueC
             aria-invalid={attempted && !route} aria-describedby={attempted && !route ? `${formId}-route-error` : undefined}
             onChange={event => change({ routeId: event.target.value, stopId: '' })}>
             <option value="" disabled>{tr ? 'Hat seç' : 'Choose a line'}</option>
-            {routes.map(item => (
-              <option key={item.id} value={item.id}>{item.code} · {routeLabels[item.id] ?? item.name}</option>
+            {availableRoutes.map(item => (
+              <option key={item.id} value={item.id}>{item.code} · {catalog ? item.name : (routeLabels[item.id] ?? item.name)}</option>
             ))}
           </select>
           <Chevron />
@@ -110,14 +121,16 @@ export function RouteForm({ language = 'tr', onChange, onSearch, value, onValueC
         <div className="when">
           <label>{tr ? 'Tarih' : 'Date'}<input type="date" required value={selection.date}
             onChange={event => change({ date: event.target.value })} /></label>
-          <label>{tr ? 'Saat' : 'Time'}<input type="time" required value={selection.time}
+          <label>{catalog ? (tr ? 'Başlangıç saati' : 'Start time') : (tr ? 'Saat' : 'Time')}<input type="time" required value={selection.time}
             aria-invalid={invalidRange} aria-describedby={invalidRange ? `${formId}-range-error` : undefined}
             onChange={event => change({ time: event.target.value })} /></label>
+          {catalog && <label>{tr ? 'Bitiş saati' : 'End time'}<input type="time" required value={selection.endTime}
+            onChange={event => change({ endTime: event.target.value })} /></label>}
         </div>
         {invalidRange && <p className="field-error" id={`${formId}-range-error`} role="alert">{timeRangeMessage(language)}</p>}
         <div className="quick" role="group" aria-label={tr ? 'Hızlı saat seçimi' : 'Quick time'}>
           {['08:30', '12:30', '18:00'].map(time => (
-            <button type="button" key={time} aria-pressed={selection.time === time} onClick={() => change({ time })}>
+            <button type="button" key={time} aria-pressed={selection.time === time} onClick={() => pickQuickTime(time)}>
               {time}
             </button>
           ))}

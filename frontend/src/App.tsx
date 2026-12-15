@@ -1,11 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { UrbanHeader } from './components/urban/UrbanHeader';
 import { UrbanHero } from './components/urban/UrbanHero';
 import { UrbanIcon } from './components/urban/UrbanIcon';
 import { UrbanResults } from './components/urban/UrbanResults';
 import { PredictionAlert } from './components/prediction-alert/PredictionAlert';
 import type { PredictionError } from './components/prediction-alert/PredictionAlert';
-import type { RouteSelection } from './types/route';
+import { getPrediction, getRoutes } from './predictionApi';
+import type { Prediction } from './predictionApi';
+import { formatClock, parseLocalDateTime } from './utils/forecastSeries';
+import { formatOccupancy } from './i18n/congestion';
+import type { RouteSelection, TransitRoute } from './types/route';
 import { RouteForm } from './components/route-form/RouteForm';
 import { initialRouteSelection, pickTimeSelection } from './components/route-form/routeSelection';
 import './components/route-form/WebForm.css';
@@ -19,6 +23,7 @@ import { buildDemoResults } from './mocks/demoResults';
 type PredictionResult = {
   selection: RouteSelection;
   error?: PredictionError;
+  prediction?: Prediction;
 };
 
 export default function App() {
@@ -26,8 +31,36 @@ export default function App() {
   const [dark, setDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches);
   const [result, setResult] = useState<PredictionResult>();
   const [scenario, setScenario] = useState<PredictionError>();
-  const [selection, setSelection] = useState<RouteSelection>(initialRouteSelection);
-  const showErrorDemo = import.meta.env.DEV && new URLSearchParams(window.location.search).get('demo') === 'errors';
+  const demoMode = import.meta.env.DEV && new URLSearchParams(window.location.search).get('demo');
+  const showErrorDemo = demoMode === 'errors';
+  const demo = showErrorDemo || demoMode === 'results';
+  const [selection, setSelection] = useState<RouteSelection>(() => ({
+    ...initialRouteSelection(), ...(demo ? {} : { endTime: '12:00' }),
+  }));
+  const [catalog, setCatalog] = useState<TransitRoute[]>();
+  const [catalogError, setCatalogError] = useState(false);
+  const [catalogAttempt, setCatalogAttempt] = useState(0);
+  const [pending, setPending] = useState(false);
+  const request = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    if (demo) return;
+    const controller = new AbortController();
+    getRoutes(controller.signal).then(routes => {
+      if (!controller.signal.aborted) setCatalog(routes);
+    }).catch(() => {
+      if (!controller.signal.aborted) setCatalogError(true);
+    });
+    return () => controller.abort();
+  }, [demo, catalogAttempt]);
+
+  useEffect(() => () => request.current?.abort(), []);
+
+  function clearResult() {
+    request.current?.abort();
+    setPending(false);
+    setResult(undefined);
+  }
   const tr = language === 'tr';
   const t = getUrbanMessages(language);
   // Keep the page language right for screen readers and browser translation prompts.
@@ -36,10 +69,10 @@ export default function App() {
   }, [language]);
   // Demo values until the live crowding endpoint is connected (SCRUM-24).
   const results = useMemo(() => {
-    if (!result || result.error) return null;
+    if (!demo || !result || result.error) return null;
     const { route, stop } = routeDisplay(result.selection.routeId, result.selection.stopId);
     return buildDemoResults(result.selection, route, stop);
-  }, [result]);
+  }, [demo, result]);
   // SCRUM-24 time range, when the form sends one: quieter times are only suggested inside it (FR-03).
   const timeWindow = useMemo(() => {
     const selected: RouteSelection & { endTime?: string } | undefined = result?.selection;
@@ -47,7 +80,24 @@ export default function App() {
   }, [result]);
 
   function submit(selection: RouteSelection) {
-    setResult({ selection, error: showErrorDemo ? scenario : undefined });
+    clearResult();
+    if (demo) {
+      setResult({ selection, error: showErrorDemo ? scenario : undefined });
+      return;
+    }
+    const controller = new AbortController();
+    request.current = controller;
+    setPending(true);
+    getPrediction(selection, controller.signal).then(prediction => {
+      if (controller.signal.aborted) return;
+      setResult(prediction.calmest_slots?.length
+        ? { selection, prediction }
+        : { selection, error: 'insufficient-data' });
+    }).catch(() => {
+      if (!controller.signal.aborted) setResult({ selection, error: 'api-error' });
+    }).finally(() => {
+      if (!controller.signal.aborted) setPending(false);
+    });
   }
 
   function retryDemo(selection: RouteSelection) {
@@ -64,7 +114,7 @@ export default function App() {
     const { next, query } = pickTimeSelection(selection, date);
     setSelection(next);
     if (query) submit(next);
-    else setResult(undefined);
+    else clearResult();
   }
 
   let output;
@@ -76,10 +126,33 @@ export default function App() {
           <PredictionAlert
             error={result.error}
             language={language}
-            onRetry={showErrorDemo ? () => retryDemo(result.selection) : undefined}
+            onRetry={() => demo ? retryDemo(result.selection) : submit(result.selection)}
           />
         </div>
       </div>
+    );
+  } else if (result?.prediction) {
+    output = (
+      <article className="tpu-card">
+        <div className="tpu-cardhead"><h3>{t.quiet}</h3></div>
+        <p className="tpu-sub">{tr
+          ? 'Doluluk kartı ve saatlik tahmin için henüz yeterli veri yok.'
+          : 'There is not enough data yet for the crowding card or hourly forecast.'}</p>
+        <div className="tpu-quiet-list">
+          {result.prediction.calmest_slots?.map(slot => {
+            const time = parseLocalDateTime(slot.timestamp);
+            return time && (
+              <button key={slot.timestamp} type="button" className="tpu-quiet-option" onClick={() => pickTime(time)}>
+                <span className="tpu-sr-only">{t.chooseTime}</span>
+                <span className="tpu-quiet-time">{formatClock(time)}</span>
+                <span className="tpu-quiet-bottom">
+                  {formatOccupancy(slot.predicted_occupancy, language)} · {getCongestionMessages(language).levels[slot.crowd_level]}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </article>
     );
   } else if (result && results) {
     output = (
@@ -96,7 +169,7 @@ export default function App() {
       <div className="tpu-card tpu-state" data-testid="results-empty">
         <div>
           <div className="tpu-stateicon"><UrbanIcon name="train" /></div>
-          <h3>{t.empty}</h3>
+          <h3>{pending ? (tr ? 'Sorgulanıyor…' : 'Checking…') : t.empty}</h3>
           <p className="tpu-sub">{t.emptySub}</p>
         </div>
       </div>
@@ -114,13 +187,19 @@ export default function App() {
             <h2 id="tpu-plan-title">{t.formTitle}</h2>
             <p className="tpu-sub">{t.formSub}</p>
             <div className="web-form tpu-form">
-              <RouteForm
+              {demo || catalog?.length ? <RouteForm
                 language={language}
                 value={selection}
                 onValueChange={setSelection}
-                onChange={() => setResult(undefined)}
+                catalog={catalog}
+                onChange={clearResult}
                 onSearch={submit}
-              />
+              /> : catalogError ? <PredictionAlert error="api-error" language={language} onRetry={() => {
+                setCatalogError(false);
+                setCatalogAttempt(attempt => attempt + 1);
+              }} /> : <p role="status">{catalog
+                ? (tr ? 'Sorgulanabilir hat bulunamadı.' : 'No routes are available.')
+                : (tr ? 'Hatlar yükleniyor…' : 'Loading routes…')}</p>}
             </div>
             {showErrorDemo && (
               <details className="tpu-test-tools" open>
@@ -144,7 +223,7 @@ export default function App() {
             <div className="tpu-result-title">
               <div className="tpu-kicker-row">
                 <div className="tpu-section-kicker"><span>{t.forecast}</span></div>
-                {results && !result?.error && (
+                {(results || result?.prediction?.model_version.startsWith('baseline')) && (
                   <span className="tpu-demo" title={getCongestionMessages(language).sampleDataHint} data-testid="results-demo-badge">
                     {getCongestionMessages(language).demoNotice}
                   </span>

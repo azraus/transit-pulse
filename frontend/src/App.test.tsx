@@ -88,7 +88,7 @@ async function search(user: ReturnType<typeof userEvent.setup>) {
 
 describe('route page with the congestion results panel', () => {
   beforeEach(() => {
-    window.history.replaceState(null, '', '/');
+    window.history.replaceState(null, '', '/?demo=results');
     mockColorScheme(false);
   });
   afterEach(() => vi.unstubAllGlobals());
@@ -233,4 +233,43 @@ describe('route page with the congestion results panel', () => {
     await user.click(screen.getAllByRole('button', { name: 'Bu saati seç: 7 Ara 11:30' })[0]);
     expect(screen.getByRole('button', { name: '08:30' })).toHaveAttribute('aria-pressed', 'false');
   });
+});
+
+it('submits V3 dropdown IDs to the API and reuses the range when a result time is picked', async () => {
+  window.history.replaceState(null, '', '/');
+  mockColorScheme(false);
+  const result = { model_version: 'baseline-0.3', calmest_slots: [
+    { timestamp: '2026-12-07 10:00', predicted_occupancy: 24, crowd_level: 'Low' },
+  ] };
+  const fetchApi = vi.fn()
+    .mockResolvedValueOnce({ ok: true, json: async () => [
+      { id: 2, short_name: '114', long_name: 'Ulus', stops: [{ id: 4, name: 'Ulus' }] },
+    ] })
+    .mockResolvedValue({ ok: true, json: async () => result });
+  vi.stubGlobal('fetch', fetchApi);
+  try {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.selectOptions(await screen.findByLabelText('Ulaşım hattı'), '2');
+    await user.selectOptions(screen.getByLabelText('Biniş durağı'), '4');
+    fireEvent.change(screen.getByLabelText('Tarih'), { target: { value: '2026-12-07' } });
+    await user.click(screen.getByRole('button', { name: /yoğunluğu sorgula/i }));
+    const slot = await screen.findByRole('button', { name: /10:00/ });
+    expect(JSON.parse(fetchApi.mock.calls[1][1].body)).toEqual({
+      route_id: 2, stop_id: 4, date: '2026-12-07', start_time: '08:30', end_time: '12:00',
+    });
+    expect(screen.getByTestId('results-demo-badge')).toBeVisible();
+    expect(screen.getByText('Doluluk kartı ve saatlik tahmin için henüz yeterli veri yok.')).toBeVisible();
+    await user.click(slot);
+    expect(screen.getByLabelText('Başlangıç saati')).toHaveValue('10:00');
+    expect(JSON.parse(fetchApi.mock.calls[2][1].body)).toMatchObject({ start_time: '10:00', end_time: '12:00' });
+
+    await user.click(screen.getByRole('button', { name: '12:30' }));
+    expect(screen.getByLabelText('Bitiş saati')).toHaveValue('15:30');
+    await user.click(screen.getByRole('button', { name: '18:00' }));
+    expect(screen.getByLabelText('Bitiş saati')).toHaveValue('21:00');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
