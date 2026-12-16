@@ -1,0 +1,24 @@
+stop_id,stop_name,latitude,longitude,zone
+1,Kizilay,39.9208,32.8541,Merkez
+2,Sihhiye,39.9289,32.8553,Merkez
+3,Akkopru,39.9465,32.8256,Yenimahalle
+4,Batikent,39.9693,32.7317,Yenimahalle
+5,Ostim,39.9746,32.7495,Yenimahalle
+6,AKM,39.9412,32.8427,Altindag
+7,Meteoroloji,39.969,32.8622,Kecioren
+8,Dutluk,39.9835,32.8669,Kecioren
+9,Sehitler,39.9922,32.8684,Kecioren
+10,ASTI,39.9177,32.8127,Cankaya
+11,Besevler,39.9329,32.8235,Cankaya
+12,Kolej,39.9219,32.8624,Cankaya
+13,Dikimevi,39.9261,32.878,Cankaya
+14,Guvenpark,39.9201,32.8529,Merkez
+15,Esat,39.9087,32.8648,Cankaya
+16,Gaziosmanpasa,39.8959,32.8698,Cankaya
+17,Kirkkonaklar,39.8842,32.8851,Cankaya
+18,Yenimahalle,39.9612,32.8104,Yenimahalle
+19,Ulus,39.9416,32.8544,Altindag
+20,Eryaman,39.9781,32.6335,Etimesgut
+21,Etimesgut,39.9455,32.671,Etimesgut
+22,Sogutozu,39.9136,32.8087,Cankaya
+23,Milli Kutuphane,39.9163,32.8266,Cankaya

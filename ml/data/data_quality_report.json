@@ -1,0 +1,16 @@
+{
+  "initial_rows": 48989,
+  "final_rows": 48600,
+  "duplicates_removed": 389,
+  "outliers_flagged_and_corrected": 194,
+  "initial_total_nulls": 3175,
+  "remaining_total_nulls": 0,
+  "time_series_synchronized": true,
+  "rows_per_route_stop_pair": 1620,
+  "crowd_level_distribution": {
+    "Medium": 20855,
+    "Low": 12428,
+    "High": 11207,
+    "Very High": 4110
+  }
+}
