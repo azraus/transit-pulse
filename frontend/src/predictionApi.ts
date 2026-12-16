@@ -9,13 +9,16 @@ type ApiRoute = {
 
 export type CrowdLevel = 'Low' | 'Medium' | 'High' | 'Very High';
 
+type CrowdingSlot = {
+  timestamp: string;
+  predicted_occupancy: number;
+  crowd_level: CrowdLevel;
+};
+
 export type Prediction = {
+  departure?: CrowdingSlot | null;
   occupancy_source?: 'ml' | 'baseline' | null;
-  calmest_slots: {
-    timestamp: string;
-    predicted_occupancy: number;
-    crowd_level: CrowdLevel;
-  }[] | null;
+  calmest_slots: CrowdingSlot[] | null;
 };
 
 export async function getRoutes(signal: AbortSignal): Promise<TransitRoute[]> {
