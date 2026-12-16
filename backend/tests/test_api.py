@@ -1,6 +1,10 @@
+import datetime as dt
+
+import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.services import ml_adapter
 from app.services.predictor import map_crowd_level
 
 client = TestClient(app)
@@ -8,6 +12,12 @@ client = TestClient(app)
 BASE = {"route_id": 1, "stop_id": 2}
 WEEKDAY = "2026-12-08"  # Salı
 SATURDAY = "2026-12-12"
+
+
+@pytest.fixture(autouse=True)
+def baseline_only(monkeypatch):
+    """Testler model dosyasına bağlı kalmasın: varsayılan olarak taban tablo."""
+    monkeypatch.setattr(ml_adapter, "day_occupancy", lambda *a, **k: None)
 
 
 def rng(day, start, end):
@@ -76,6 +86,7 @@ def test_calmest_three_slots_weekday():
     assert slots[0]["crowd_level"] == "Medium"
     assert slots[0]["color"] == "yellow"
     assert slots[0]["duration_minutes"] == 60
+    assert r.json()["occupancy_source"] == "baseline"
 
 
 def test_weekend_is_calmer():
@@ -107,3 +118,40 @@ def test_end_not_after_start_422():
 
 def test_start_before_0600_422():
     assert client.post("/api/predictions", json=rng(WEEKDAY, "05:00", "10:00")).status_code == 422
+
+
+# --- ML entegrasyonu ---
+
+
+def test_ml_values_are_used_when_available(monkeypatch):
+    fake = {h: 90.0 for h in range(6, 24)}
+    fake.update({13: 10.0, 14: 20.0, 15: 30.0})
+    monkeypatch.setattr(ml_adapter, "day_occupancy", lambda *a, **k: fake)
+    r = client.post("/api/predictions", json=rng(WEEKDAY, "06:00", "23:59"))
+    body = r.json()
+    assert body["occupancy_source"] == "ml"
+    assert [s["timestamp"] for s in body["calmest_slots"]] == [
+        "2026-12-08 13:00",
+        "2026-12-08 14:00",
+        "2026-12-08 15:00",
+    ]
+    assert body["calmest_slots"][0]["predicted_occupancy"] == 10.0
+    assert body["calmest_slots"][0]["crowd_level"] == "Low"
+    assert body["calmest_slots"][0]["color"] == "green"
+
+
+def test_real_model_end_to_end(monkeypatch):
+    """Gerçek model yüklüyse: API sonucu modelin kendi tahminleriyle aynı olmalı."""
+    pytest.importorskip("sklearn")
+    pytest.importorskip("pandas")
+    monkeypatch.undo()  # taban tablo yamasını kaldır
+    day = dt.date.fromisoformat(WEEKDAY)
+    expected = ml_adapter.day_occupancy(1, 2, day)
+    if expected is None:
+        pytest.skip("ML modeli yüklenemedi")
+    r = client.post("/api/predictions", json=rng(WEEKDAY, "06:00", "12:00"))
+    body = r.json()
+    assert body["occupancy_source"] == "ml"
+    top3 = sorted((v, h) for h, v in expected.items() if 6 <= h < 12)[:3]
+    assert [s["predicted_occupancy"] for s in body["calmest_slots"]] == [v for v, _ in top3]
+    assert [s["timestamp"][-5:-3] for s in body["calmest_slots"]] == [f"{h:02d}" for _, h in top3]
