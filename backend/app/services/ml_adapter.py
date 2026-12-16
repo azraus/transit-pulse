@@ -17,7 +17,7 @@ FIRST_HOUR, LAST_HOUR = 6, 23  # modelin eğitildiği saatler
 
 
 @lru_cache(maxsize=1)
-def _load_predict_module():
+def load_predict_module():
     try:
         if str(REPO_ROOT) not in sys.path:
             sys.path.insert(0, str(REPO_ROOT))
@@ -33,7 +33,7 @@ def _load_predict_module():
 @lru_cache(maxsize=512)
 def day_occupancy(route_id: int, stop_id: int, day: dt.date) -> dict[int, float] | None:
     """Bir günün 06:00-23:00 saatleri için {saat: doluluk %} döner, model yoksa None."""
-    predict = _load_predict_module()
+    predict = load_predict_module()
     if predict is None:
         return None
     try:
