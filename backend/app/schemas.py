@@ -32,6 +32,12 @@ class TimeSlot(BaseModel):
     color: Literal["green", "yellow", "orange", "red"]
 
 
+class ForecastPoint(TimeSlot):
+    """Seçilen saatten itibaren +N saat sonraki doluluk tahmini."""
+
+    offset_hours: int = Field(description="0 = seçilen saat, 1, 3, 6")
+
+
 class PredictionRequest(BaseModel):
     route_id: int
     stop_id: int
@@ -69,4 +75,9 @@ class PredictionResponse(BaseModel):
     departure: TimeSlot | None = Field(default=None, description="Seçilen başlangıç saati için doluluk tahmini")
     occupancy_source: Literal["ml", "baseline"] | None = Field(
         default=None, description="Doluluk değerlerinin kaynağı (aralık verildiyse)"
+    )
+    hourly_forecast: list[ForecastPoint] | None = Field(
+        default=None,
+        description="Aralık verildiyse seçilen başlangıç saati için +0/+1/+3/+6 saat doluluk; "
+        "06:00-23:00 dışına düşen saatler listede yoktur",
     )

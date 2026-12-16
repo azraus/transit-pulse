@@ -5,7 +5,8 @@ from fastapi import APIRouter, HTTPException
 from app.data import get_route
 from app.schemas import PredictionRequest, PredictionResponse
 from app.services.predictor import (
-    crowding_slot, find_calmest_slots, hourly_occupancy, occupancy_source, predict_eta,
+    crowding_slot, find_calmest_slots, hourly_forecast, hourly_occupancy, occupancy_source,
+    predict_eta,
 )
 
 router = APIRouter(prefix="/api", tags=["predictions"])
@@ -23,6 +24,9 @@ def create_prediction(body: PredictionRequest):
     if body.date is not None:
         departure_occupancy = hourly_occupancy(body.route_id, body.stop_id, body.date, body.start_time.hour)
         result.departure = crowding_slot(body.date, body.start_time, departure_occupancy)
+        result.hourly_forecast = hourly_forecast(
+            body.route_id, body.stop_id, body.date, body.start_time
+        )
         result.calmest_slots = find_calmest_slots(
             body.route_id, body.stop_id, body.date, body.start_time, body.end_time
         )
