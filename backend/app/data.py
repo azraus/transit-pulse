@@ -1,28 +1,54 @@
-"""Geçici bellek içi örnek veri.
+"""Rota ve durak verisi ml/data/*.csv dosyalarından okunur.
 
-ID'ler ML modeliyle aynı türde (sayı). Gerçek route_id/stop_id değerleri
-ml/data/routes.csv ve stops.csv içinde, ileride buradan okunacak.
+ID'ler ML modeliyle birebir aynıdır (route_id, stop_id).
 """
+import csv
+from functools import lru_cache
+from pathlib import Path
+
 from app.schemas import Route, Stop
 
-ROUTES: list[Route] = [
-    Route(
-        id=1, short_name="M1", long_name="Kızılay - Batıkent", mode="metro",
-        stops=[
-            Stop(id=1, name="Kızılay", lat=39.9208, lon=32.8541),
-            Stop(id=2, name="Demirtepe", lat=39.9310, lon=32.8350),
-            Stop(id=3, name="Batıkent", lat=39.9680, lon=32.7300),
-        ],
-    ),
-    Route(
-        id=2, short_name="114", long_name="Ulus - ODTÜ", mode="bus",
-        stops=[
-            Stop(id=4, name="Ulus", lat=39.9420, lon=32.8540),
-            Stop(id=5, name="Kızılay", lat=39.9208, lon=32.8541),
-            Stop(id=6, name="ODTÜ", lat=39.8910, lon=32.7780),
-        ],
-    ),
-]
+DATA_DIR = Path(__file__).resolve().parents[2] / "ml" / "data"
+
+
+def _read(name: str) -> list[dict]:
+    with open(DATA_DIR / name, newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+@lru_cache(maxsize=1)
+def load_routes() -> list[Route]:
+    stops = {int(s["stop_id"]): s for s in _read("stops.csv")}
+    order: dict[int, list[tuple[int, int]]] = {}
+    for rs in _read("route_stops.csv"):
+        order.setdefault(int(rs["route_id"]), []).append(
+            (int(rs["stop_order"]), int(rs["stop_id"]))
+        )
+    routes = []
+    for r in _read("routes.csv"):
+        rid = int(r["route_id"])
+        route_stops = [
+            Stop(
+                id=sid,
+                name=stops[sid]["stop_name"],
+                lat=float(stops[sid]["latitude"]),
+                lon=float(stops[sid]["longitude"]),
+            )
+            for _, sid in sorted(order.get(rid, []))
+        ]
+        routes.append(
+            Route(
+                id=rid,
+                short_name=r["line_code"],
+                long_name=r["route_name"],
+                mode=r["transport_type"],
+                stops=route_stops,
+            )
+        )
+    return routes
+
+
+ROUTES: list[Route] = load_routes()
 
 
 def get_route(route_id: int) -> Route | None:
