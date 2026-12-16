@@ -1,7 +1,7 @@
 import datetime as dt
 from typing import Callable
 
-from app.schemas import PredictionResponse, Route, TimeSlot
+from app.schemas import ForecastPoint, PredictionResponse, Route, TimeSlot
 from app.services import ml_adapter
 
 MODEL_VERSION = "baseline-0.3"  # ETA tahmini hâlâ taban hesap
@@ -105,3 +105,30 @@ def find_calmest_slots(
             candidates.append((occupancy_fn(route_id, stop_id, day, hour), hour))
     candidates.sort()
     return [crowding_slot(day, dt.time(hour), occ) for occ, hour in candidates[:n]]
+
+
+FORECAST_OFFSETS = (0, 1, 3, 6)
+
+
+def hourly_forecast(
+    route_id: int,
+    stop_id: int,
+    day: dt.date,
+    start: dt.time,
+    offsets: tuple[int, ...] = FORECAST_OFFSETS,
+    occupancy_fn: OccupancyFn = hourly_occupancy,
+) -> list[ForecastPoint]:
+    """Seçilen saatten +0/+1/+3/+6 saat sonraki doluluk (grafik için).
+
+    Model 06:00-23:00 arasını tahmin eder; bu aralığa ya da aynı güne düşmeyen
+    saatler listeden çıkarılır.
+    """
+    points = []
+    for off in offsets:
+        hour = start.hour + off
+        if not 6 <= hour <= 23:
+            continue
+        occ = occupancy_fn(route_id, stop_id, day, hour)
+        slot = crowding_slot(day, dt.time(hour), occ)
+        points.append(ForecastPoint(offset_hours=off, **slot.model_dump()))
+    return points
