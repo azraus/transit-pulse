@@ -2,8 +2,9 @@ import datetime as dt
 from typing import Callable
 
 from app.schemas import PredictionResponse, Route, TimeSlot
+from app.services import ml_adapter
 
-MODEL_VERSION = "baseline-0.3"
+MODEL_VERSION = "baseline-0.3"  # ETA tahmini hâlâ taban hesap
 BASE_MIN_PER_STOP = {"metro": 2.0, "bus": 4.0, "tram": 3.0}
 
 # ml/scripts/predict.py ile aynı eşikler ve renkler
@@ -26,21 +27,33 @@ HOURLY_OCCUPANCY = {
     12: 60, 13: 60, 14: 50, 15: 50, 16: 65, 17: 90,
     18: 95, 19: 75, 20: 50, 21: 40, 22: 30, 23: 20,
 }
-WEEKEND_FACTOR = 0.8
+WEEKDAY_TO_WEEKEND = 0.8
 
 OccupancyFn = Callable[[int, int, dt.date, int], float]
+
+
+def baseline_occupancy(day: dt.date, hour: int) -> float:
+    """Model yoksa kullanılan sabit tablo."""
+    value = HOURLY_OCCUPANCY[hour]
+    if day.weekday() >= 5:
+        value *= WEEKDAY_TO_WEEKEND
+    return round(float(value), 1)
 
 
 def hourly_occupancy(route_id: int, stop_id: int, day: dt.date, hour: int) -> float:
     """Verilen gün ve saat için doluluk yüzdesi (0-100).
 
-    ML'e geçiş noktası: gerçek modelden saatlik doluluk gelince yalnızca bu
-    fonksiyon değişir (imza aynı kalır). Şimdilik route_id ve stop_id kullanılmıyor.
+    Önce Furkan'ın modeli (ml/scripts/predict.py), model yüklenemezse taban tablo.
     """
-    value = HOURLY_OCCUPANCY[hour]
-    if day.weekday() >= 5:
-        value *= WEEKEND_FACTOR
-    return round(float(value), 1)
+    ml = ml_adapter.day_occupancy(route_id, stop_id, day)
+    if ml is not None:
+        return ml[hour]
+    return baseline_occupancy(day, hour)
+
+
+def occupancy_source(route_id: int, stop_id: int, day: dt.date) -> str:
+    """Doluluk değerlerinin kaynağı: "ml" ya da "baseline"."""
+    return "ml" if ml_adapter.day_occupancy(route_id, stop_id, day) is not None else "baseline"
 
 
 def predict_eta(route: Route, stop_id: int, now: dt.datetime) -> PredictionResponse:

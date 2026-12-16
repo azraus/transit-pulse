@@ -1,10 +1,10 @@
-﻿from datetime import datetime
+from datetime import datetime
 
 from fastapi import APIRouter, HTTPException
 
 from app.data import get_route
 from app.schemas import PredictionRequest, PredictionResponse
-from app.services.predictor import find_calmest_slots, predict_eta
+from app.services.predictor import find_calmest_slots, occupancy_source, predict_eta
 
 router = APIRouter(prefix="/api", tags=["predictions"])
 
@@ -22,4 +22,5 @@ def create_prediction(body: PredictionRequest):
         result.calmest_slots = find_calmest_slots(
             body.route_id, body.stop_id, body.date, body.start_time, body.end_time
         )
+        result.occupancy_source = occupancy_source(body.route_id, body.stop_id, body.date)
     return result

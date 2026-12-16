@@ -1,4 +1,4 @@
-﻿import datetime as dt
+import datetime as dt
 from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
@@ -65,4 +65,7 @@ class PredictionResponse(BaseModel):
     model_version: str
     calmest_slots: list[TimeSlot] | None = Field(
         default=None, description="Aralık verildiyse en sakin 3 saat (en sakin önce)"
+    )
+    occupancy_source: Literal["ml", "baseline"] | None = Field(
+        default=None, description="Doluluk değerlerinin kaynağı (aralık verildiyse)"
     )
