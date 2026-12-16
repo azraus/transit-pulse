@@ -10,7 +10,7 @@ type ApiRoute = {
 export type CrowdLevel = 'Low' | 'Medium' | 'High' | 'Very High';
 
 export type Prediction = {
-  model_version: string;
+  occupancy_source?: 'ml' | 'baseline' | null;
   calmest_slots: {
     timestamp: string;
     predicted_occupancy: number;
