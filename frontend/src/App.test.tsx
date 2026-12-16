@@ -238,14 +238,15 @@ describe('route page with the congestion results panel', () => {
 it('submits V3 dropdown IDs to the API and reuses the range when a result time is picked', async () => {
   window.history.replaceState(null, '', '/');
   mockColorScheme(false);
-  const result = { model_version: 'baseline-0.3', calmest_slots: [
+  const result = { model_version: 'baseline-0.3', occupancy_source: 'baseline', calmest_slots: [
     { timestamp: '2026-12-07 10:00', predicted_occupancy: 24, crowd_level: 'Low' },
   ] };
   const fetchApi = vi.fn()
     .mockResolvedValueOnce({ ok: true, json: async () => [
       { id: 2, short_name: '114', long_name: 'Ulus', stops: [{ id: 4, name: 'Ulus' }] },
     ] })
-    .mockResolvedValue({ ok: true, json: async () => result });
+    .mockResolvedValueOnce({ ok: true, json: async () => result })
+    .mockResolvedValue({ ok: true, json: async () => ({ ...result, occupancy_source: 'ml' }) });
   vi.stubGlobal('fetch', fetchApi);
   try {
     const user = userEvent.setup();
@@ -262,6 +263,8 @@ it('submits V3 dropdown IDs to the API and reuses the range when a result time i
     expect(screen.getByText('Doluluk kartı ve saatlik tahmin için henüz yeterli veri yok.')).toBeVisible();
     await user.click(slot);
     expect(screen.getByLabelText('Başlangıç saati')).toHaveValue('10:00');
+    expect(await screen.findByRole('button', { name: /10:00/ })).toBeVisible();
+    expect(screen.queryByTestId('results-demo-badge')).not.toBeInTheDocument();
     expect(JSON.parse(fetchApi.mock.calls[2][1].body)).toMatchObject({ start_time: '10:00', end_time: '12:00' });
 
     await user.click(screen.getByRole('button', { name: '12:30' }));

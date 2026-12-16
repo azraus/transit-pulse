@@ -223,7 +223,7 @@ export default function App() {
             <div className="tpu-result-title">
               <div className="tpu-kicker-row">
                 <div className="tpu-section-kicker"><span>{t.forecast}</span></div>
-                {(results || result?.prediction?.model_version.startsWith('baseline')) && (
+                {(results || (result?.prediction && result.prediction.occupancy_source !== 'ml')) && (
                   <span className="tpu-demo" title={getCongestionMessages(language).sampleDataHint} data-testid="results-demo-badge">
                     {getCongestionMessages(language).demoNotice}
                   </span>
