@@ -73,6 +73,16 @@ def predict_eta(route: Route, stop_id: int, now: dt.datetime) -> PredictionRespo
     )
 
 
+def crowding_slot(day: dt.date, time: dt.time, occupancy: float) -> TimeSlot:
+    level = map_crowd_level(occupancy)
+    return TimeSlot(
+        timestamp=f"{day.isoformat()} {time:%H:%M}",
+        predicted_occupancy=occupancy,
+        crowd_level=level,
+        color=CROWD_COLOR_MAP[level],
+    )
+
+
 def find_calmest_slots(
     route_id: int,
     stop_id: int,
@@ -94,15 +104,4 @@ def find_calmest_slots(
         if start_min <= hour * 60 < end_min:
             candidates.append((occupancy_fn(route_id, stop_id, day, hour), hour))
     candidates.sort()
-    slots = []
-    for occ, hour in candidates[:n]:
-        level = map_crowd_level(occ)
-        slots.append(
-            TimeSlot(
-                timestamp=f"{day.isoformat()} {hour:02d}:00",
-                predicted_occupancy=occ,
-                crowd_level=level,
-                color=CROWD_COLOR_MAP[level],
-            )
-        )
-    return slots
+    return [crowding_slot(day, dt.time(hour), occ) for occ, hour in candidates[:n]]
