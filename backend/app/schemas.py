@@ -66,6 +66,7 @@ class PredictionResponse(BaseModel):
     calmest_slots: list[TimeSlot] | None = Field(
         default=None, description="Aralık verildiyse en sakin 3 saat (en sakin önce)"
     )
+    departure: TimeSlot | None = Field(default=None, description="Seçilen başlangıç saati için doluluk tahmini")
     occupancy_source: Literal["ml", "baseline"] | None = Field(
         default=None, description="Doluluk değerlerinin kaynağı (aralık verildiyse)"
     )

@@ -67,12 +67,37 @@ export default function App() {
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
-  // Demo values until the live crowding endpoint is connected (SCRUM-24).
   const results = useMemo(() => {
-    if (!demo || !result || result.error) return null;
-    const { route, stop } = routeDisplay(result.selection.routeId, result.selection.stopId);
-    return buildDemoResults(result.selection, route, stop);
-  }, [demo, result]);
+    if (!result || result.error) return null;
+    const { routeId, stopId } = result.selection;
+    if (demo) {
+      const { route, stop } = routeDisplay(routeId, stopId);
+      return buildDemoResults(result.selection, route, stop);
+    }
+
+    const route = catalog?.find(item => item.id === routeId);
+    const departure = result.prediction?.departure;
+    if (!route || !departure) return null;
+    return {
+      route,
+      stop: route.stops.find(item => item.id === stopId),
+      forecast: {
+        departureTime: departure.timestamp,
+        points: [{
+          timestamp: departure.timestamp,
+          horizonHours: 0,
+          predictedOccupancy: departure.predicted_occupancy,
+          crowdLevel: departure.crowd_level,
+        }],
+      },
+      suggestions: {
+        times: (result.prediction?.calmest_slots ?? []).map(slot => ({
+          time: slot.timestamp, predictedOccupancy: slot.predicted_occupancy, crowdLevel: slot.crowd_level,
+        })),
+        ranked: true,
+      },
+    };
+  }, [catalog, demo, result]);
   // SCRUM-24 time range, when the form sends one: quieter times are only suggested inside it (FR-03).
   const timeWindow = useMemo(() => {
     const selected: RouteSelection & { endTime?: string } | undefined = result?.selection;
@@ -90,7 +115,7 @@ export default function App() {
     setPending(true);
     getPrediction(selection, controller.signal).then(prediction => {
       if (controller.signal.aborted) return;
-      setResult(prediction.calmest_slots?.length
+      setResult(prediction.departure || prediction.calmest_slots?.length
         ? { selection, prediction }
         : { selection, error: 'insufficient-data' });
     }).catch(() => {
@@ -131,6 +156,11 @@ export default function App() {
         </div>
       </div>
     );
+  } else if (results) {
+    output = (
+      <UrbanResults results={results} dataSource={demo || result?.prediction?.occupancy_source !== 'ml' ? 'mock' : 'live'}
+        language={language} onPickTime={pickTime} timeWindow={timeWindow} />
+    );
   } else if (result?.prediction) {
     output = (
       <article className="tpu-card">
@@ -153,16 +183,6 @@ export default function App() {
           })}
         </div>
       </article>
-    );
-  } else if (result && results) {
-    output = (
-      <UrbanResults
-        results={results}
-        dataSource="mock"
-        language={language}
-        onPickTime={pickTime}
-        timeWindow={timeWindow}
-      />
     );
   } else {
     output = (
@@ -223,7 +243,7 @@ export default function App() {
             <div className="tpu-result-title">
               <div className="tpu-kicker-row">
                 <div className="tpu-section-kicker"><span>{t.forecast}</span></div>
-                {(results || (result?.prediction && result.prediction.occupancy_source !== 'ml')) && (
+                {((demo && results) || (result?.prediction && result.prediction.occupancy_source !== 'ml')) && (
                   <span className="tpu-demo" title={getCongestionMessages(language).sampleDataHint} data-testid="results-demo-badge">
                     {getCongestionMessages(language).demoNotice}
                   </span>
