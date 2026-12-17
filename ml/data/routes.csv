@@ -1,0 +1,7 @@
+route_id,route_name,transport_type,city,line_code,capacity
+1,Kizilay - Batikent - OSB Metrosu,metro,Ankara,M1-M2-M3,900
+2,Kizilay - Sehitler Metrosu,metro,Ankara,M4,750
+3,ASTI - Dikimevi Ankaray,tram,Ankara,A1,600
+4,Kizilay - Kirkkonaklar EGO,bus,Ankara,114,100
+5,Batikent - Ulus - Kizilay EGO,bus,Ankara,220,100
+6,Eryaman - Sogutozu - Kizilay EGO,bus,Ankara,541,100

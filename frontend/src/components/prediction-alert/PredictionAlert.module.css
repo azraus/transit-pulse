@@ -1,0 +1,35 @@
+.alert {
+  padding: clamp(1rem, 2vw, 1.65rem);
+  border: 1px solid var(--tp-route-border, var(--tp-border, #dce4f3));
+  border-radius: 1.1rem;
+  background: var(--tp-route-surface, var(--tp-surface, #fff));
+  color: var(--tp-route-text, var(--tp-text, #172849));
+}
+
+.title {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+}
+
+.description {
+  margin: 0;
+  color: var(--tp-route-muted, var(--tp-text-muted, #51627e));
+}
+
+.retry {
+  min-height: 2.75rem;
+  margin-top: 1rem;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--tp-route-border, var(--tp-border, #dce4f3));
+  border-radius: 0.7rem;
+  background: var(--tp-route-accent, #a2b8e8);
+  color: var(--tp-route-accent-text, #192b4d);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.retry:focus-visible {
+  outline: 2px solid var(--tp-route-text, var(--tp-text, #172849));
+  outline-offset: 3px;
+}
