@@ -19,7 +19,9 @@ export interface QuietDeparture {
  * "Daha sakin saatler" for the Urban Signature design.
  *
  * - When the backend sends suggestions with occupancy values (SCRUM-21
- *   `calmest_slots`), those are used, calmest first.
+ *   `calmest_slots`), those are used, calmest first — but only the ones that are
+ *   quieter than the selected time, so the card never offers a busier time or the
+ *   selected time itself as a "quieter" alternative.
  * - Otherwise the model's own forecast points after the departure are used,
  *   and only the ones that are quieter than the departure, like the reference.
  *
@@ -44,7 +46,11 @@ export function pickQuietDepartures(
     item.date && item.occupancy !== null && item.level ? [{ date: item.date, occupancy: item.occupancy, level: item.level }] : [],
   );
   const inWindow = (item: QuietDeparture) => !window || isInWindow(item.date, window);
-  const fromSuggestions = withValues.filter(inWindow);
+  // Backend suggestions are the calmest slots of the range, not always calmer than the selected
+  // time: keep only real alternatives (other times with a lower value), like the forecast fallback.
+  const quieter = (item: QuietDeparture) =>
+    item.date.getTime() !== departure.date.getTime() && item.occupancy < departure.occupancy;
+  const fromSuggestions = withValues.filter(inWindow).filter(quieter);
   if (fromSuggestions.length > 0) return sortQuiet(fromSuggestions).slice(0, max);
 
   const later = series.points
@@ -54,7 +60,7 @@ export function pickQuietDepartures(
   return sortQuiet(later).slice(0, max);
 }
 
-function isInWindow(date: Date, window: TimeWindow): boolean {
+export function isInWindow(date: Date, window: TimeWindow): boolean {
   const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
   const time = `${pad(date.getHours())}:${pad(date.getMinutes())}`;
   return day === window.date && time >= window.start && time < window.end;

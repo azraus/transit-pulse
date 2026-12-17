@@ -34,7 +34,7 @@ describe('UrbanResults (Urban Signature V3)', () => {
     expect(within(screen.getByTestId('horizon-6')).getByText('34%')).toBeInTheDocument();
   });
 
-  it('marks only the lowest row with the "Quietest option" label', () => {
+  it('marks only the lowest row with the "Lowest occupancy" label', () => {
     render(<UrbanResults results={MOCK_RESULTS_MORNING} language="en" />);
     const labels = screen.getAllByTestId('quietest-label');
     expect(labels).toHaveLength(1);
@@ -42,9 +42,9 @@ describe('UrbanResults (Urban Signature V3)', () => {
     expect(screen.getByTestId('horizon-6')).toHaveClass('quietest');
   });
 
-  it('shows "En sakin seçenek" in Turkish', () => {
+  it('shows "En düşük doluluk" in Turkish', () => {
     render(<UrbanResults results={MOCK_RESULTS_MORNING} language="tr" />);
-    expect(within(screen.getByTestId('horizon-6')).getByText('En sakin seçenek')).toBeInTheDocument();
+    expect(within(screen.getByTestId('horizon-6')).getByText('En düşük doluluk')).toBeInTheDocument();
     expect(within(screen.getByTestId('horizon-1')).getByText(/\+1 saat/)).toBeInTheDocument();
   });
 
@@ -95,7 +95,7 @@ describe('UrbanResults (Urban Signature V3)', () => {
     };
     render(<UrbanResults results={results} language="tr" />);
     expect(screen.queryAllByTestId('least-item')).toHaveLength(0);
-    expect(screen.getByText('Daha düşük doluluklu bir örnek nokta bulunamadı.')).toBeInTheDocument();
+    expect(screen.getByText('Seçtiğin saatten daha sakin bir saat bulunamadı.')).toBeInTheDocument();
   });
 
   it('lets the user pick another forecast time from the table and the quieter list', () => {
@@ -132,7 +132,7 @@ describe('UrbanResults — quietest label and missing data', () => {
 
   it('puts the label on the departure row when the departure itself is the quietest', () => {
     render(<UrbanResults results={withPoints([at(0, 20), at(1, 30), at(3, 45), at(6, 50)])} language="tr" />);
-    expect(within(screen.getByTestId('horizon-0')).getByText('En sakin seçenek')).toBeInTheDocument();
+    expect(within(screen.getByTestId('horizon-0')).getByText('En düşük doluluk')).toBeInTheDocument();
     expect(screen.getAllByTestId('quietest-label')).toHaveLength(1);
   });
 
@@ -199,3 +199,82 @@ describe('UrbanResults — accessible names', () => {
   });
 });
 
+
+// The hourly rows compare forecasts (FR-02); only the quieter-times card suggests travel times (FR-03).
+describe('UrbanResults — time range, lowest mark and quieter times', () => {
+  const live = (points: Array<[string, number, number]>, suggestions: Array<[string, number]>): CongestionResults => ({
+    ...MOCK_RESULTS_MORNING,
+    forecast: {
+      departureTime: points[0][0],
+      points: points.map(([timestamp, horizonHours, predictedOccupancy]) => ({ timestamp, horizonHours, predictedOccupancy })),
+    },
+    suggestions: { times: suggestions.map(([time, predictedOccupancy]) => ({ time, predictedOccupancy })), ranked: true },
+  });
+  // 17:30 with real-model values: 23:00 is the lowest row but outside 17:30–20:00.
+  const evening = live(
+    [['2026-12-17 17:30', 0, 97.3], ['2026-12-17 18:00', 1, 98.6], ['2026-12-17 20:00', 3, 77.9], ['2026-12-17 23:00', 6, 52.2]],
+    [['2026-12-17 19:00', 93.3], ['2026-12-17 18:00', 98.6]],
+  );
+  const window = { date: '2026-12-17', start: '17:30', end: '20:00' };
+
+  it('keeps every row visible but offers only rows inside the range', () => {
+    const onPickTime = vi.fn();
+    render(<UrbanResults results={evening} language="tr" onPickTime={onPickTime} timeWindow={window} />);
+    expect(within(screen.getByTestId('horizon-1')).getByRole('button')).toBeInTheDocument();
+    for (const id of ['horizon-3', 'horizon-6']) {
+      expect(within(screen.getByTestId(id)).queryByRole('button')).not.toBeInTheDocument();
+      expect(within(screen.getByTestId(id)).getByTestId('outside-range')).toHaveTextContent('Aralık dışında');
+    }
+    expect(within(screen.getByTestId('horizon-6')).getByText('%52')).toBeInTheDocument();
+    expect(within(screen.getByTestId('horizon-1')).queryByTestId('outside-range')).not.toBeInTheDocument();
+    expect(screen.getByTestId('horizon-6')).toHaveClass('outside');
+    expect(screen.getByTestId('horizon-1')).not.toHaveClass('outside');
+  });
+
+  it('treats the range end as excluded, like the backend', () => {
+    render(<UrbanResults results={evening} language="en" onPickTime={vi.fn()} timeWindow={{ ...window, end: '18:00' }} />);
+    expect(within(screen.getByTestId('horizon-1')).queryByRole('button')).not.toBeInTheDocument();
+    expect(within(screen.getByTestId('horizon-1')).getByTestId('outside-range')).toHaveTextContent('Outside your range');
+  });
+
+  it('keeps the arrows and adds no note when there is no time range (demo)', () => {
+    render(<UrbanResults results={evening} language="tr" onPickTime={vi.fn()} />);
+    expect(screen.queryByTestId('outside-range')).not.toBeInTheDocument();
+    for (const id of ['horizon-1', 'horizon-3', 'horizon-6']) {
+      expect(within(screen.getByTestId(id)).getByRole('button')).toBeInTheDocument();
+    }
+  });
+
+  it('uses the neutral "lowest occupancy" mark even on a row outside the range', () => {
+    render(<UrbanResults results={evening} language="tr" onPickTime={vi.fn()} timeWindow={window} />);
+    expect(within(screen.getByTestId('horizon-6')).getByTestId('quietest-label')).toHaveTextContent('En düşük doluluk');
+    expect(screen.queryByText(/En sakin seçenek/)).not.toBeInTheDocument();
+  });
+
+  it('offers only quieter times than the selected one, never a busier one', () => {
+    render(<UrbanResults results={evening} language="tr" onPickTime={vi.fn()} timeWindow={window} />);
+    const items = screen.getAllByTestId('least-item');
+    expect(items).toHaveLength(1);
+    expect(items[0]).toHaveTextContent('19:00');
+    expect(items.some((item) => item.textContent?.includes('18:00'))).toBe(false);
+  });
+
+  it('does not offer the selected time itself and explains an empty list for the range', () => {
+    const six = live(
+      [['2026-12-17 18:00', 0, 98.6], ['2026-12-17 19:00', 1, 99.1]],
+      [['2026-12-17 18:00', 98.6], ['2026-12-17 19:00', 99.1]],
+    );
+    render(<UrbanResults results={six} language="tr" onPickTime={vi.fn()} timeWindow={{ date: '2026-12-17', start: '18:00', end: '20:00' }} />);
+    expect(screen.queryAllByTestId('least-item')).toHaveLength(0);
+    expect(screen.getByText('Seçtiğin aralıkta daha sakin bir saat bulunamadı.')).toBeInTheDocument();
+  });
+
+  it('writes the empty-list texts in English too', () => {
+    const flat = live([['2026-12-17 18:00', 0, 40], ['2026-12-17 19:00', 1, 60]], []);
+    const { unmount } = render(<UrbanResults results={flat} language="en" timeWindow={{ date: '2026-12-17', start: '18:00', end: '20:00' }} />);
+    expect(screen.getByText('No quieter time was found in your selected range.')).toBeInTheDocument();
+    unmount();
+    render(<UrbanResults results={flat} language="en" />);
+    expect(screen.getByText('No quieter time was found after your selected time.')).toBeInTheDocument();
+  });
+});

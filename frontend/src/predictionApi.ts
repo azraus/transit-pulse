@@ -1,3 +1,4 @@
+import type { ApiForecastPoint } from './integration/hourlyForecast';
 import type { RouteSelection, TransitRoute } from './types/route';
 
 type ApiRoute = {
@@ -17,6 +18,7 @@ type CrowdingSlot = {
 
 export type Prediction = {
   departure?: CrowdingSlot | null;
+  hourly_forecast?: ApiForecastPoint[] | null;
   occupancy_source?: 'ml' | 'baseline' | null;
   calmest_slots: CrowdingSlot[] | null;
 };
