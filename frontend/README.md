@@ -67,8 +67,10 @@ Integration issues and proposals: [`docs/scrum-23-integration.md`](docs/scrum-23
 
 `App.tsx` renders the route page from the team's final design reference: header with
 the TransitPulse wordmark, city banner, the route form (line and stop dropdowns) and
-`UrbanResults` (status card, horizontal hourly forecast with the "quietest option"
-label, quieter departures). Design tokens live in `src/styles/urban.css`;
+`UrbanResults` (status card, horizontal hourly forecast with a "lowest occupancy"
+mark, quieter departures). Forecast rows outside the selected time range stay visible but
+cannot be picked; quieter departures list only times inside the range that are quieter
+than the selected time. Design tokens live in `src/styles/urban.css`;
 `src/styles/urban-team-bridge.css` adapts the form and the alert to the design without
 changing their files. Integration details: [`docs/scrum-23-integration.md`](docs/scrum-23-integration.md).
 
@@ -124,6 +126,9 @@ licensed under the SIL Open Font License 1.1; the licence text ships with the pa
 
 ## Data status
 
-The route page and the component preview use **demo data** (`src/mocks/demoResults.ts`,
-`src/mocks/predictionMock.ts`) and label it as such. These are not real model predictions.
-Live integration and the < 2 s end-to-end test are tracked in SCRUM-24 (PR #9).
+The route page uses the live API (`POST /api/predictions`): the selected-time card from
+`departure`, the +1/+3/+6 rows from `hourly_forecast` (PR #15, #16) and quieter times from
+`calmest_slots`. When the backend falls back to its baseline table (`occupancy_source:
+"baseline"`), the page shows the "Demo data — not a live prediction" badge.
+The component preview (`preview.html`) and the `?demo=results` / `?demo=errors` modes
+(dev server only) still use **demo data** (`src/mocks/`) and label it as such.
