@@ -477,7 +477,8 @@ body:has(.tp-urban[data-theme='dark']) { background: #101b1d; }
 .tpu-forecast-track { height: 7px; overflow: hidden; border-radius: 8px; background: var(--u-line); }
 .tpu-forecast-track span { height: 100%; display: block; border-radius: 8px; }
 .tpu-forecast-end { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
-.tpu-departure-row.chosen .tpu-forecast-end { padding-right: 38px; }
+.tpu-departure-row.chosen .tpu-forecast-end,
+.tpu-departure-row.outside .tpu-forecast-end { padding-right: 38px; }
 .tpu-departure-value { font-size: 17px; font-weight: 680; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tpu-forecast-pick {
   height: 30px;
@@ -587,7 +588,8 @@ body:has(.tp-urban[data-theme='dark']) { background: #101b1d; }
   .tpu-departure-time small { display: block; }
   .tpu-forecast-end { gap: 5px; }
   .tpu-forecast-pick { width: 26px; height: 30px; }
-  .tpu-departure-row.chosen .tpu-forecast-end, .tpu-departure-row.missing .tpu-forecast-end { padding-right: 31px; }
+  .tpu-departure-row.chosen .tpu-forecast-end, .tpu-departure-row.missing .tpu-forecast-end,
+  .tpu-departure-row.outside .tpu-forecast-end { padding-right: 31px; }
   .tpu-quiet-list { grid-template-columns: 1fr; }
   .tpu-quiet-option { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
   .tpu-quiet-top { grid-column: 1; justify-content: flex-start; }
@@ -687,7 +689,8 @@ body:has(.tp-urban[data-theme='dark']) { background: #101b1d; }
   .tpu-departure-value { font-size: 14px; }
   .tpu-forecast-end { gap: 4px; }
   .tpu-forecast-pick { width: 24px; }
-  .tpu-departure-row.chosen .tpu-forecast-end, .tpu-departure-row.missing .tpu-forecast-end { padding-right: 28px; }
+  .tpu-departure-row.chosen .tpu-forecast-end, .tpu-departure-row.missing .tpu-forecast-end,
+  .tpu-departure-row.outside .tpu-forecast-end { padding-right: 28px; }
   .tpu-quiet-time { font-size: 22px; }
   .tpu-quietest-label { font-size: 9px; }
   .tpu-departure-row.quietest .tpu-departure-time { gap: 3px; }

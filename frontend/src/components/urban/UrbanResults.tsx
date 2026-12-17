@@ -12,7 +12,7 @@ import {
   SUMMARY_HORIZONS,
   type SeriesPoint,
 } from '../../utils/forecastSeries';
-import { pickQuietDepartures } from '../../utils/quietDepartures';
+import { isInWindow, pickQuietDepartures } from '../../utils/quietDepartures';
 import type { TimeWindow } from '../../utils/quietDepartures';
 import { UrbanIcon } from './UrbanIcon';
 
@@ -115,11 +115,13 @@ export function UrbanResults({ results, dataSource = 'live', language = 'tr', on
   ];
   const shown = rows.flatMap((row) => (row.point ? [row.point] : []));
   const minimum = Math.min(...shown.map((point) => point.occupancy));
-  // A "quietest" mark needs something to compare: at least two forecast values.
+  // A "lowest" mark needs something to compare: at least two forecast values. It compares every
+  // shown row (also rows outside the range), so it is a plain "lowest occupancy" and never a
+  // travel suggestion; suggestions are the "quieter times" card (FR-03).
   const canCompare = shown.length >= 2;
-  // Never call a busy hour "quiet": when every value is High or Very High, say "lowest" instead.
-  const allBusy = shown.every((point) => point.level === 'High' || point.level === 'Very High');
-  const bestLabel = allBusy ? t.lowest : t.best;
+  const bestLabel = t.lowest;
+  // FR-02 rows are always shown; only times inside the user's range can be picked (FR-03).
+  const pickable = (point: SeriesPoint) => !timeWindow || isInWindow(point.date, timeWindow);
   const level = departure.level;
   const levelIndex = CROWD_LEVELS.indexOf(level);
   const marker = Math.min(100, Math.max(0, departure.occupancy));
@@ -243,7 +245,7 @@ export function UrbanResults({ results, dataSource = 'live', language = 'tr', on
               return (
                 <div
                   key={horizon}
-                  className={['tpu-departure-row', horizon === 0 && 'chosen', isQuietest && 'quietest'].filter(Boolean).join(' ')}
+                  className={['tpu-departure-row', horizon === 0 && 'chosen', horizon > 0 && !pickable(point) && 'outside', isQuietest && 'quietest'].filter(Boolean).join(' ')}
                   role="row"
                   data-testid={`horizon-${horizon}`}
                   data-level={point.level}
@@ -255,6 +257,9 @@ export function UrbanResults({ results, dataSource = 'live', language = 'tr', on
                     <small>
                       {day} · {note}
                       {point.dayOffset > 0 && ` · ${c.nextDay}`}
+                      {horizon > 0 && !pickable(point) && (
+                        <span data-testid="outside-range"> · {t.outsideRange}</span>
+                      )}
                     </small>
                     {isQuietest && (
                       <span className="tpu-quietest-label" title={t.bestHint} data-testid="quietest-label">
@@ -275,7 +280,7 @@ export function UrbanResults({ results, dataSource = 'live', language = 'tr', on
                   </div>
                   <div className="tpu-forecast-end" role="cell">
                     <strong className="tpu-departure-value">{formatOccupancy(point.occupancy, language)}</strong>
-                    {horizon > 0 && onPickTime && (
+                    {horizon > 0 && onPickTime && pickable(point) && (
                       <button
                         type="button"
                         className="tpu-forecast-pick"
@@ -334,7 +339,7 @@ export function UrbanResults({ results, dataSource = 'live', language = 'tr', on
               })}
             </div>
           ) : (
-            <p className="tpu-sub tpu-quiet-none">{t.quietNone}</p>
+            <p className="tpu-sub tpu-quiet-none">{timeWindow ? t.quietNone : t.quietNoneLater}</p>
           )}
         </Card>
       </div>

@@ -35,5 +35,20 @@ describe('pickQuietDepartures', () => {
       expect(pickQuietDepartures(series, null, undefined, { date: '2026-12-05', start: '06:00', end: '22:30' })).toEqual([]);
     });
   });
+
+  it('drops backend suggestions that are not quieter than the selected time, or are the selected time', () => {
+    const series = buildForecastSeries({
+      departureTime: '2026-12-17 17:30',
+      points: [{ timestamp: '2026-12-17 17:30', horizonHours: 0, predictedOccupancy: 97.3 }],
+    });
+    const suggestions = { ranked: true, times: [
+      { time: '2026-12-17 19:00', predictedOccupancy: 93.3 },
+      { time: '2026-12-17 18:00', predictedOccupancy: 98.6 },
+      { time: '2026-12-17 17:30', predictedOccupancy: 90 },
+      { time: '2026-12-17 18:30', predictedOccupancy: 97.3 },
+    ] };
+    const items = pickQuietDepartures(series, suggestions, undefined, { date: '2026-12-17', start: '17:30', end: '20:00' });
+    expect(items.map((item) => [item.date.getHours(), item.date.getMinutes(), item.occupancy])).toEqual([[19, 0, 93.3]]);
+  });
 });
 

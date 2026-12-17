@@ -5,6 +5,7 @@ import { UrbanIcon } from './components/urban/UrbanIcon';
 import { UrbanResults } from './components/urban/UrbanResults';
 import { PredictionAlert } from './components/prediction-alert/PredictionAlert';
 import type { PredictionError } from './components/prediction-alert/PredictionAlert';
+import { buildLiveForecast } from './integration/hourlyForecast';
 import { getPrediction, getRoutes } from './predictionApi';
 import type { Prediction } from './predictionApi';
 import { formatClock, parseLocalDateTime } from './utils/forecastSeries';
@@ -81,15 +82,7 @@ export default function App() {
     return {
       route,
       stop: route.stops.find(item => item.id === stopId),
-      forecast: {
-        departureTime: departure.timestamp,
-        points: [{
-          timestamp: departure.timestamp,
-          horizonHours: 0,
-          predictedOccupancy: departure.predicted_occupancy,
-          crowdLevel: departure.crowd_level,
-        }],
-      },
+      forecast: buildLiveForecast(departure, result.prediction?.hourly_forecast),
       suggestions: {
         times: (result.prediction?.calmest_slots ?? []).map(slot => ({
           time: slot.timestamp, predictedOccupancy: slot.predicted_occupancy, crowdLevel: slot.crowd_level,
