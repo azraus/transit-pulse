@@ -35,16 +35,20 @@ export interface UrbanMessages {
   condition: string;
   occupancy: string;
   selected: string;
-  best: string;
-  /** Used instead of `best` when every shown value is High or Very High. */
+  /** Mark on the lowest value in the hourly forecast: a comparison, not a recommendation. */
   lowest: string;
+  /** Shown on forecast rows outside the user's time range; those rows cannot be picked. */
+  outsideRange: string;
   insufficientTitle: string;
   insufficientText: string;
   bestHint: string;
   chooseTime: string;
   quiet: string;
   quietSub: string;
+  /** No quieter time inside the user's time range. */
   quietNone: string;
+  /** No quieter time after the selected time (no time range given). */
+  quietNoneLater: string;
   empty: string;
   emptySub: string;
   levelDescriptions: [string, string, string, string];
@@ -80,15 +84,16 @@ const tr: UrbanMessages = {
   condition: 'Yoğunluk',
   occupancy: 'Doluluk',
   selected: 'Seçilen',
-  best: 'En sakin seçenek',
   lowest: 'En düşük doluluk',
+  outsideRange: 'Aralık dışında',
   insufficientTitle: 'Yetersiz veri',
   insufficientText: 'Bu seçim için güvenilir bir doluluk tahmini gösterilemiyor.',
   bestHint: 'Gösterilen tahminler arasındaki en düşük doluluk.',
   chooseTime: 'Bu saati seç',
   quiet: 'Daha sakin saatler',
   quietSub: 'Seçtiğin saate göre daha düşük doluluk beklenen alternatifler.',
-  quietNone: 'Daha düşük doluluklu bir örnek nokta bulunamadı.',
+  quietNone: 'Seçtiğin aralıkta daha sakin bir saat bulunamadı.',
+  quietNoneLater: 'Seçtiğin saatten daha sakin bir saat bulunamadı.',
   empty: 'Yolculuğunu seç',
   emptySub: 'Hat, durak ve zamanı seçip yoğunluğu sorgula.',
   levelDescriptions: [
@@ -129,15 +134,16 @@ const en: UrbanMessages = {
   condition: 'Crowding',
   occupancy: 'Occupancy',
   selected: 'Selected',
-  best: 'Quietest option',
   lowest: 'Lowest occupancy',
+  outsideRange: 'Outside your range',
   insufficientTitle: 'Not enough data',
   insufficientText: 'A reliable crowding forecast cannot be shown for this selection.',
   bestHint: 'Lowest occupancy among the displayed forecasts.',
   chooseTime: 'Choose this time',
   quiet: 'Quieter departures',
   quietSub: 'Alternatives with lower occupancy than your chosen departure.',
-  quietNone: 'No example point with lower occupancy was found.',
+  quietNone: 'No quieter time was found in your selected range.',
+  quietNoneLater: 'No quieter time was found after your selected time.',
   empty: 'Choose your journey',
   emptySub: 'Select your line, stop and time to check crowding.',
   levelDescriptions: [
